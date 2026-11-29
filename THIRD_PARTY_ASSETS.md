@@ -34,10 +34,10 @@ All OBJ files are centered around their geometric bounding-box center when loade
 
 | Asset | Source mesh bounds | Runtime transform |
 | --- | --- | --- |
-| B-29 | 3.1 × 1.0 × 4.5 source units | Axes rotated; approximately 30.18 m long, 43.05 m wingspan and 9.57 m high |
+| B-29 | 3.1 × 1.0 × 4.5 source units | Axes rotated; approximately 30.18 m long, 43.05 m wingspan and 9.02 m high |
 | Little Boy | 3.2 × 0.85 × 0.85 source units | 1.0 scale |
 | Fat Man | 3.255 × 1.673 × 1.610 source units | 1.0 scale |
 | Tsar Bomba | 8.140 × 2.585 × 2.745 source units | 1.0 scale |
 | GBU-57 MOP | 1.857 × 1.857 × 6.2 source units | 1.0 scale; upstream generator defines model units as metres |
 
-The B-29 scale is non-uniform by less than two percent to match the published 30.18 m length and 43.05 m wingspan more closely. The mesh remains a visual game asset; dimensions are not an engineering specification.
+The B-29 scale is non-uniform by less than two percent to match the published 30.18 m length, 43.05 m wingspan and 9.02 m height more closely. The mesh remains a visual game asset; dimensions are not an engineering specification.

@@ -28,7 +28,7 @@ public final class BomberRenderer extends EntityRenderer<BomberEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         poseStack.mulPose(Axis.XP.rotationDegrees(entity.getXRot()));
-        poseStack.scale(9.567F, 9.567F, 9.735F);
+        poseStack.scale(9.567F, 9.02F, 9.735F);
         model.render(poseStack.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), packedLight);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
