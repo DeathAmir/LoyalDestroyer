@@ -1,7 +1,7 @@
 package com.deathamir.loyaldestroyer.client.model;
 
 import com.deathamir.loyaldestroyer.entity.BomberEntity;
-import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -9,7 +9,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartPose;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-public final class BomberModel extends EntityModel<BomberEntity> {
+public final class BomberModel extends HierarchicalModel<BomberEntity> {
     private final ModelPart root;
     private final ModelPart bomb;
 
