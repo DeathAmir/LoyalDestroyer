@@ -15,6 +15,8 @@ import net.minecraft.world.phys.Vec3;
 public final class AtomicBombEntity extends Entity {
     private static final EntityDataAccessor<Boolean> DETONATED =
             SynchedEntityData.defineId(AtomicBombEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> VISUAL_AGE =
+            SynchedEntityData.defineId(AtomicBombEntity.class, EntityDataSerializers.INT);
     private boolean detonated;
     private BombKind kind;
     private int visualAge;
@@ -31,6 +33,7 @@ public final class AtomicBombEntity extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DETONATED, false);
+        builder.define(VISUAL_AGE, 0);
     }
 
     @Override
@@ -38,6 +41,7 @@ public final class AtomicBombEntity extends Entity {
         detonated = tag.getBoolean("Detonated");
         entityData.set(DETONATED, detonated);
         visualAge = tag.getInt("VisualAge");
+        entityData.set(VISUAL_AGE, visualAge);
         String savedKind = tag.getString("BombKind");
         try {
             kind = BombKind.valueOf(savedKind);
@@ -55,6 +59,10 @@ public final class AtomicBombEntity extends Entity {
 
     public boolean isDetonated() {
         return detonated || entityData.get(DETONATED);
+    }
+
+    public int getVisualAge() {
+        return entityData.get(VISUAL_AGE);
     }
 
     @Override
@@ -105,6 +113,9 @@ public final class AtomicBombEntity extends Entity {
 
     private void tickExplosionVisuals(ServerLevel level) {
         visualAge++;
+        if (visualAge % 2 == 0) {
+            entityData.set(VISUAL_AGE, visualAge);
+        }
         double x = getX();
         double y = getY();
         double z = getZ();
