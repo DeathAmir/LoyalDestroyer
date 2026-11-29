@@ -16,8 +16,8 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<BomberEntity>> BOMBER =
             ENTITY_TYPES.register("bomber", () -> EntityType.Builder
                     .<BomberEntity>of(BomberEntity::new, MobCategory.MISC)
-                    .sized(4.2F, 1.4F)
-                    .clientTrackingRange(16)
+                    .sized(10.0F, 3.2F)
+                    .clientTrackingRange(32)
                     .updateInterval(1)
                     .build("bomber"));
 
@@ -25,7 +25,7 @@ public final class ModEntities {
             ENTITY_TYPES.register("atomic_bomb", () -> EntityType.Builder
                     .<AtomicBombEntity>of(AtomicBombEntity::new, MobCategory.MISC)
                     .sized(0.8F, 1.8F)
-                    .clientTrackingRange(12)
+                    .clientTrackingRange(16)
                     .updateInterval(1)
                     .build("atomic_bomb"));
 

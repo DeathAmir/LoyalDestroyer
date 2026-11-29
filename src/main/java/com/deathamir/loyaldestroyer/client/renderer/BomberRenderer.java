@@ -11,13 +11,13 @@ import net.minecraft.resources.ResourceLocation;
 
 public final class BomberRenderer extends EntityRenderer<BomberEntity> {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "textures/entity/bomber.png");
+            ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "textures/entity/b29_superfortress.png");
     private final BomberModel model;
 
     public BomberRenderer(EntityRendererProvider.Context context) {
         super(context);
         model = new BomberModel(context.bakeLayer(LoyalDestroyerClient.BOMBER_LAYER));
-        shadowRadius = 2.0F;
+        shadowRadius = 4.0F;
     }
 
     @Override
@@ -27,7 +27,7 @@ public final class BomberRenderer extends EntityRenderer<BomberEntity> {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(entity.getXRot()));
-        poseStack.scale(0.85F, 0.85F, 0.85F);
+        poseStack.scale(0.23F, 0.23F, 0.23F);
         model.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTick, 0.0F, 0.0F);
         model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),
                 packedLight, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);

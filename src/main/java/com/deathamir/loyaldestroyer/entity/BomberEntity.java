@@ -22,6 +22,7 @@ public final class BomberEntity extends Entity {
             SynchedEntityData.defineId(BomberEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BOMB_COUNT =
             SynchedEntityData.defineId(BomberEntity.class, EntityDataSerializers.INT);
+    private float flightSpeed;
 
     public BomberEntity(EntityType<? extends BomberEntity> type, Level level) {
         super(type, level);
@@ -39,12 +40,14 @@ public final class BomberEntity extends Entity {
         int kind = tag.getInt("InstalledBombKind");
         entityData.set(BOMB_KIND, Math.max(0, Math.min(BombKind.values().length - 1, kind)));
         entityData.set(BOMB_COUNT, Math.max(0, tag.getInt("InstalledBombCount")));
+        flightSpeed = tag.getFloat("FlightSpeed");
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("InstalledBombKind", entityData.get(BOMB_KIND));
         tag.putInt("InstalledBombCount", entityData.get(BOMB_COUNT));
+        tag.putFloat("FlightSpeed", flightSpeed);
     }
 
     public BombKind getInstalledBombKind() {
@@ -73,7 +76,7 @@ public final class BomberEntity extends Entity {
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
         if (hasPassenger(passenger)) {
-            moveFunction.accept(passenger, getX(), getY() + 1.15, getZ() - 0.35);
+            moveFunction.accept(passenger, getX(), getY() + 1.45, getZ() - 0.55);
         }
     }
 
@@ -102,16 +105,6 @@ public final class BomberEntity extends Entity {
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
-
-        if (player == getControllingPassenger() && held.isEmpty()) {
-            if (!hasBombs()) {
-                return InteractionResult.PASS;
-            }
-            if (!level().isClientSide) {
-                releaseBomb();
-            }
-            return InteractionResult.sidedSuccess(level().isClientSide);
-        }
         return InteractionResult.PASS;
     }
 
@@ -126,9 +119,9 @@ public final class BomberEntity extends Entity {
             return;
         }
         AtomicBombEntity bomb = new AtomicBombEntity(ModEntities.ATOMIC_BOMB.get(), level(), getInstalledBombKind());
-        bomb.setPos(getX(), getY() - 1.45, getZ());
+        bomb.setPos(getX(), getY() - 2.1, getZ());
         bomb.setYRot(getYRot());
-        bomb.setDeltaMovement(getDeltaMovement().scale(0.7).add(0.0, -0.22, 0.0));
+        bomb.setDeltaMovement(getDeltaMovement().scale(0.55).add(0.0, -0.18, 0.0));
         level().addFreshEntity(bomb);
         entityData.set(BOMB_COUNT, getInstalledBombCount() - 1);
     }
@@ -140,15 +133,19 @@ public final class BomberEntity extends Entity {
         LivingEntity pilot = getControllingPassenger();
         if (pilot != null) {
             setYRot(pilot.getYRot());
-            setXRot(pilot.getXRot() * 0.7F);
-            float throttle = pilot.isSprinting() ? 1.25F : 0.82F;
-            setDeltaMovement(pilot.getLookAngle().normalize().scale(throttle));
+            setXRot(pilot.getXRot() * 0.72F);
+            float targetSpeed = pilot.isSprinting() ? 1.55F : 1.08F;
+            flightSpeed = Math.min(targetSpeed, flightSpeed + 0.018F);
+            Vec3 forward = pilot.getLookAngle().normalize();
+            setDeltaMovement(forward.scale(flightSpeed));
         } else {
-            setDeltaMovement(getDeltaMovement().scale(0.96).add(0.0, 0.004, 0.0));
+            flightSpeed *= 0.985F;
+            setDeltaMovement(getDeltaMovement().scale(0.985));
         }
         move(MoverType.SELF, getDeltaMovement());
         if (horizontalCollision || verticalCollision) {
             setDeltaMovement(getDeltaMovement().scale(0.35));
+            flightSpeed *= 0.5F;
         }
     }
 }
