@@ -28,7 +28,7 @@ public final class BomberRenderer extends EntityRenderer<BomberEntity> {
         poseStack.scale(0.85F, 0.85F, 0.85F);
         model.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTick, 0.0F, 0.0F);
         model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),
-                packedLight, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+                packedLight, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }
