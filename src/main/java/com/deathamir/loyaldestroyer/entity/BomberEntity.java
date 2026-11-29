@@ -2,6 +2,8 @@ package com.deathamir.loyaldestroyer.entity;
 
 import com.deathamir.loyaldestroyer.registry.ModEntities;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -10,7 +12,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class BomberEntity extends Entity {
-    private boolean bombReleased;
+    private static final EntityDataAccessor<Boolean> BOMB_RELEASED =
+            SynchedEntityData.defineId(BomberEntity.class, EntityDataSerializers.BOOLEAN);
 
     public BomberEntity(EntityType<? extends BomberEntity> type, Level level) {
         super(type, level);
@@ -19,20 +22,21 @@ public final class BomberEntity extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(BOMB_RELEASED, false);
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
-        bombReleased = tag.getBoolean("BombReleased");
+        entityData.set(BOMB_RELEASED, tag.getBoolean("BombReleased"));
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.putBoolean("BombReleased", bombReleased);
+        tag.putBoolean("BombReleased", hasDroppedBomb());
     }
 
     public boolean hasDroppedBomb() {
-        return bombReleased;
+        return entityData.get(BOMB_RELEASED);
     }
 
     @Override
@@ -45,13 +49,13 @@ public final class BomberEntity extends Entity {
         setDeltaMovement(forward.scale(0.48).add(0.0, 0.008, 0.0));
         move(MoverType.SELF, getDeltaMovement());
 
-        if (!level().isClientSide && !bombReleased && tickCount >= 80) {
+        if (!level().isClientSide && !hasDroppedBomb() && tickCount >= 80) {
             AtomicBombEntity bomb = new AtomicBombEntity(ModEntities.ATOMIC_BOMB.get(), level());
             bomb.setPos(getX(), getY() - 1.35, getZ());
             bomb.setYRot(getYRot());
             bomb.setDeltaMovement(0.0, -0.18, 0.0);
             level().addFreshEntity(bomb);
-            bombReleased = true;
+            entityData.set(BOMB_RELEASED, true);
         }
 
         if (tickCount >= 170) {
