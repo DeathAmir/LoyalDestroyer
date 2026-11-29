@@ -24,7 +24,9 @@ public final class AtomicBombRenderer extends EntityRenderer<AtomicBombEntity> {
                        com.mojang.blaze3d.vertex.PoseStack poseStack,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int packedLight) {
         if (entity.isDetonated()) {
-            renderCloud(entity, poseStack, buffer, packedLight, partialTick);
+            if (entity.isNuclear()) {
+                renderCloud(entity, poseStack, buffer, packedLight, partialTick);
+            }
             return;
         }
         poseStack.pushPose();
@@ -41,7 +43,7 @@ public final class AtomicBombRenderer extends EntityRenderer<AtomicBombEntity> {
                              float partialTick) {
         float age = entity.getVisualAge() + partialTick;
         float progress = Math.min(1.0F, age / 95.0F);
-        float scale = 0.8F + progress * 1.8F;
+        float scale = (0.8F + progress * 1.8F) * entity.getCloudScale();
         poseStack.pushPose();
         poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
         var pose = poseStack.last();

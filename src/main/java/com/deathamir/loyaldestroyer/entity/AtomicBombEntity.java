@@ -65,6 +65,14 @@ public final class AtomicBombEntity extends Entity {
         return entityData.get(VISUAL_AGE);
     }
 
+    public boolean isNuclear() {
+        return kind.nuclear();
+    }
+
+    public float getCloudScale() {
+        return kind.cloudScale();
+    }
+
     @Override
     public void tick() {
         super.tick();
