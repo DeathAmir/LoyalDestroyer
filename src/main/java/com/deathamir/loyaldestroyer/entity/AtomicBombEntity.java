@@ -7,8 +7,10 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,6 +30,7 @@ public final class AtomicBombEntity extends Entity {
     public AtomicBombEntity(EntityType<? extends AtomicBombEntity> type, Level level, BombKind kind) {
         super(type, level);
         this.kind = kind;
+        refreshDimensions();
     }
 
     @Override
@@ -48,6 +51,7 @@ public final class AtomicBombEntity extends Entity {
         } catch (IllegalArgumentException exception) {
             kind = BombKind.FAT_MAN;
         }
+        refreshDimensions();
     }
 
     @Override
@@ -65,12 +69,26 @@ public final class AtomicBombEntity extends Entity {
         return entityData.get(VISUAL_AGE);
     }
 
+    public BombKind getKind() {
+        return kind;
+    }
+
     public boolean isNuclear() {
         return kind.nuclear();
     }
 
     public float getCloudScale() {
         return kind.cloudScale();
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return switch (kind) {
+            case FAT_MAN -> EntityDimensions.scalable(1.7F, 3.25F);
+            case LITTLE_BOY -> EntityDimensions.scalable(0.85F, 3.2F);
+            case TSAR_BOMBA -> EntityDimensions.scalable(2.75F, 8.15F);
+            case GBU_57_MOP -> EntityDimensions.scalable(1.86F, 6.2F);
+        };
     }
 
     @Override

@@ -76,7 +76,7 @@ public final class BomberEntity extends Entity {
     @Override
     protected void positionRider(Entity passenger, Entity.MoveFunction moveFunction) {
         if (hasPassenger(passenger)) {
-            moveFunction.accept(passenger, getX(), getY() + 1.45, getZ() - 0.55);
+            moveFunction.accept(passenger, getX(), getY() + 3.2, getZ() + 8.2);
         }
     }
 

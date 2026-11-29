@@ -1,22 +1,41 @@
 package com.deathamir.loyaldestroyer.client.renderer;
 
-import com.deathamir.loyaldestroyer.client.LoyalDestroyerClient;
-import com.deathamir.loyaldestroyer.client.model.AtomicBombModel;
+import com.deathamir.loyaldestroyer.client.ExplosionRenderType;
+import com.deathamir.loyaldestroyer.client.model.ObjMesh;
 import com.deathamir.loyaldestroyer.entity.AtomicBombEntity;
+import com.deathamir.loyaldestroyer.entity.BombKind;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 
 public final class AtomicBombRenderer extends EntityRenderer<AtomicBombEntity> {
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.withDefaultNamespace("textures/block/iron_block.png");
-    private final AtomicBombModel model;
+    private static final ResourceLocation FAT_MAN_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "textures/entity/third_party/hbm/fat_man.png");
+    private static final ResourceLocation LITTLE_BOY_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "textures/entity/third_party/hbm/little_boy.png");
+    private static final ResourceLocation TSAR_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "textures/entity/third_party/hbm/tsar_bomba.png");
+    private static final ResourceLocation GBU_57_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "textures/entity/third_party/incoming/gbu_57_mop.png");
+
+    private final ObjMesh fatManModel;
+    private final ObjMesh littleBoyModel;
+    private final ObjMesh tsarModel;
+    private final ObjMesh gbu57Model;
 
     public AtomicBombRenderer(EntityRendererProvider.Context context) {
         super(context);
-        model = new AtomicBombModel(context.bakeLayer(LoyalDestroyerClient.BOMB_LAYER));
-        shadowRadius = 0.45F;
+        fatManModel = ObjMesh.load(
+                ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "models/third_party/hbm/fat_man.obj"), true);
+        littleBoyModel = ObjMesh.load(
+                ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "models/third_party/hbm/little_boy.obj"), true);
+        tsarModel = ObjMesh.load(
+                ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "models/third_party/hbm/tsar_bomba.obj"), true);
+        gbu57Model = ObjMesh.load(
+                ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "models/third_party/incoming/gbu_57_mop.obj"), false);
+        shadowRadius = 1.8F;
     }
 
     @Override
@@ -29,13 +48,33 @@ public final class AtomicBombRenderer extends EntityRenderer<AtomicBombEntity> {
             }
             return;
         }
+
+        BombKind kind = entity.getKind();
+        ObjMesh model = switch (kind) {
+            case FAT_MAN -> fatManModel;
+            case LITTLE_BOY -> littleBoyModel;
+            case TSAR_BOMBA -> tsarModel;
+            case GBU_57_MOP -> gbu57Model;
+        };
+
         poseStack.pushPose();
-        poseStack.scale(0.72F, 0.72F, 0.72F);
-        model.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTick, 0.0F, 0.0F);
-        model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),
-                packedLight, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        if (kind == BombKind.GBU_57_MOP) {
+            poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+        } else {
+            poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
+        }
+        model.render(poseStack.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(textureFor(kind))), packedLight);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+    }
+
+    private ResourceLocation textureFor(BombKind kind) {
+        return switch (kind) {
+            case FAT_MAN -> FAT_MAN_TEXTURE;
+            case LITTLE_BOY -> LITTLE_BOY_TEXTURE;
+            case TSAR_BOMBA -> TSAR_TEXTURE;
+            case GBU_57_MOP -> GBU_57_TEXTURE;
+        };
     }
 
     private void renderCloud(AtomicBombEntity entity, com.mojang.blaze3d.vertex.PoseStack poseStack,
@@ -47,7 +86,7 @@ public final class AtomicBombRenderer extends EntityRenderer<AtomicBombEntity> {
         poseStack.pushPose();
         poseStack.mulPose(entityRenderDispatcher.cameraOrientation());
         var pose = poseStack.last();
-        var consumer = buffer.getBuffer(com.deathamir.loyaldestroyer.client.ExplosionRenderType.cloud());
+        var consumer = buffer.getBuffer(ExplosionRenderType.cloud());
         drawCloudQuad(consumer, pose, -9.0F * scale, 4.0F * scale, 9.0F * scale,
                 12.0F * scale, 0.0F, 1.0F, 0.0F, 1.0F, 210);
         drawCloudQuad(consumer, pose, -2.7F * scale, -2.0F * scale, 2.7F * scale,
@@ -75,6 +114,6 @@ public final class AtomicBombRenderer extends EntityRenderer<AtomicBombEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(AtomicBombEntity entity) {
-        return TEXTURE;
+        return textureFor(entity.getKind());
     }
 }
