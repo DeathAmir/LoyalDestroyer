@@ -1,0 +1,40 @@
+package com.deathamir.loyaldestroyer.client.renderer;
+
+import com.deathamir.loyaldestroyer.client.LoyalDestroyerClient;
+import com.deathamir.loyaldestroyer.client.model.BomberModel;
+import com.deathamir.loyaldestroyer.entity.BomberEntity;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+
+public final class BomberRenderer extends EntityRenderer<BomberEntity> {
+    private static final ResourceLocation TEXTURE =
+            ResourceLocation.withDefaultNamespace("textures/block/iron_block.png");
+    private final BomberModel model;
+
+    public BomberRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        model = new BomberModel(context.bakeLayer(LoyalDestroyerClient.BOMBER_LAYER));
+        shadowRadius = 2.0F;
+    }
+
+    @Override
+    public void render(BomberEntity entity, float entityYaw, float partialTick,
+                       com.mojang.blaze3d.vertex.PoseStack poseStack,
+                       net.minecraft.client.renderer.MultiBufferSource buffer, int packedLight) {
+        poseStack.pushPose();
+        poseStack.translate(0.0, 0.2, 0.0);
+        poseStack.scale(0.85F, 0.85F, 0.85F);
+        model.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTick, 0.0F, 0.0F);
+        model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),
+                packedLight, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        poseStack.popPose();
+        super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(BomberEntity entity) {
+        return TEXTURE;
+    }
+}
