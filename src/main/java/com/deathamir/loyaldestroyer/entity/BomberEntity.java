@@ -3,6 +3,7 @@ package com.deathamir.loyaldestroyer.entity;
 import com.deathamir.loyaldestroyer.item.BombItem;
 import com.deathamir.loyaldestroyer.registry.ModEntities;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -85,35 +86,58 @@ public final class BomberEntity extends Entity {
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
-        if (held.getItem() instanceof BombItem bombItem) {
+
+        if (held.getItem() instanceof BombItem bombItem && player.isShiftKeyDown()) {
+            if (level().isClientSide) {
+                return InteractionResult.SUCCESS;
+            }
+
+            int room = 64 - getInstalledBombCount();
+            if (room <= 0) {
+                player.displayClientMessage(Component.literal("Bomb bay is full"), true);
+                return InteractionResult.CONSUME;
+            }
+            if (hasBombs() && getInstalledBombKind() != bombItem.getKind()) {
+                player.displayClientMessage(Component.literal("Remove the current bomb type first"), true);
+                return InteractionResult.CONSUME;
+            }
+
+            int loaded = Math.min(room, held.getCount());
+            entityData.set(BOMB_KIND, bombItem.getKind().ordinal());
+            entityData.set(BOMB_COUNT, getInstalledBombCount() + loaded);
+            if (!player.getAbilities().instabuild) {
+                held.shrink(loaded);
+            }
+            player.displayClientMessage(Component.literal(
+                    loaded + " " + bombItem.getKind().name().replace('_', ' ') + " loaded  |  Total: "
+                            + getInstalledBombCount()), true);
+            return InteractionResult.CONSUME;
+        }
+
+        if (getPassengers().isEmpty()) {
             if (!level().isClientSide) {
-                int room = 64 - getInstalledBombCount();
-                if (room <= 0 || (hasBombs() && getInstalledBombKind() != bombItem.getKind())) {
-                    return InteractionResult.FAIL;
-                }
-                int loaded = Math.min(room, held.getCount());
-                entityData.set(BOMB_KIND, bombItem.getKind().ordinal());
-                entityData.set(BOMB_COUNT, getInstalledBombCount() + loaded);
-                if (!player.getAbilities().instabuild) {
-                    held.shrink(loaded);
+                if (player.startRiding(this)) {
+                    player.displayClientMessage(Component.literal("Pilot seat occupied"), true);
                 }
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
 
-        if (held.isEmpty() && getPassengers().isEmpty()) {
-            if (!level().isClientSide) {
-                player.startRiding(this);
-            }
-            return InteractionResult.sidedSuccess(level().isClientSide);
-        }
         return InteractionResult.PASS;
     }
 
     public void dropBomb(Player player) {
-        if (player == getControllingPassenger()) {
-            releaseBomb();
+        if (player != getControllingPassenger()) {
+            return;
         }
+        if (!hasBombs()) {
+            player.displayClientMessage(Component.literal("No bombs loaded"), true);
+            return;
+        }
+        releaseBomb();
+        player.displayClientMessage(Component.literal(
+                getInstalledBombKind().name().replace('_', ' ') + " released  |  Remaining: "
+                        + getInstalledBombCount()), true);
     }
 
     private void releaseBomb() {

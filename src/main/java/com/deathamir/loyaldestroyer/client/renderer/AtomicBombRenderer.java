@@ -60,8 +60,6 @@ public final class AtomicBombRenderer extends EntityRenderer<AtomicBombEntity> {
         poseStack.pushPose();
         if (kind == BombKind.GBU_57_MOP) {
             poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
-        } else {
-            poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         }
         model.render(poseStack.last(), buffer.getBuffer(RenderType.entityCutoutNoCull(textureFor(kind))), packedLight);
         poseStack.popPose();
