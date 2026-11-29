@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
 public final class AtomicBombEntity extends Entity {
@@ -57,7 +58,7 @@ public final class AtomicBombEntity extends Entity {
         double z = getZ();
 
         level().explode(this, x, y, z, 18.0F, Level.ExplosionInteraction.TNT);
-        level().sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 4, 1.2, 0.8, 1.2, 0.0);
+        ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 4, 1.2, 0.8, 1.2, 0.0);
         level().sendParticles(ParticleTypes.FLASH, x, y + 1.0, z, 2, 0.5, 0.5, 0.5, 0.0);
 
         for (int height = 1; height <= 18; height += 2) {
