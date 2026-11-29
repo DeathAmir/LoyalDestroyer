@@ -22,26 +22,41 @@ public final class BomberModel extends HierarchicalModel<BomberEntity> {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        root.addOrReplaceChild("fuselage",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -3.0F, -22.0F, 8.0F, 6.0F, 44.0F),
+        root.addOrReplaceChild("center_wing",
+                CubeListBuilder.create().texOffs(0, 0).addBox(-13.0F, -1.5F, -17.0F, 26.0F, 3.0F, 34.0F),
                 PartPose.ZERO);
-        root.addOrReplaceChild("wings",
-                CubeListBuilder.create().texOffs(0, 52).addBox(-32.0F, -1.0F, -7.0F, 64.0F, 2.0F, 17.0F),
+        root.addOrReplaceChild("left_inner_wing",
+                CubeListBuilder.create().texOffs(0, 40).addBox(-26.0F, -1.2F, -8.0F, 13.0F, 2.4F, 26.0F),
                 PartPose.ZERO);
-        root.addOrReplaceChild("tail",
-                CubeListBuilder.create().texOffs(0, 76).addBox(-13.0F, -1.0F, 13.0F, 26.0F, 2.0F, 8.0F),
+        root.addOrReplaceChild("right_inner_wing",
+                CubeListBuilder.create().texOffs(0, 40).addBox(13.0F, -1.2F, -8.0F, 13.0F, 2.4F, 26.0F),
                 PartPose.ZERO);
-        root.addOrReplaceChild("fin",
-                CubeListBuilder.create().texOffs(70, 52).addBox(-2.0F, -8.0F, 14.0F, 4.0F, 9.0F, 7.0F),
+        root.addOrReplaceChild("left_outer_wing",
+                CubeListBuilder.create().texOffs(0, 74).addBox(-34.0F, -0.8F, 1.0F, 8.0F, 1.6F, 17.0F),
                 PartPose.ZERO);
-        root.addOrReplaceChild("engine_left",
-                CubeListBuilder.create().texOffs(70, 70).addBox(-18.0F, 1.0F, -2.0F, 5.0F, 4.0F, 12.0F),
+        root.addOrReplaceChild("right_outer_wing",
+                CubeListBuilder.create().texOffs(0, 74).addBox(26.0F, -0.8F, 1.0F, 8.0F, 1.6F, 17.0F),
                 PartPose.ZERO);
-        root.addOrReplaceChild("engine_right",
-                CubeListBuilder.create().texOffs(70, 70).addBox(13.0F, 1.0F, -2.0F, 5.0F, 4.0F, 12.0F),
+        root.addOrReplaceChild("nose",
+                CubeListBuilder.create().texOffs(76, 0).addBox(-5.0F, -1.8F, -23.0F, 10.0F, 3.6F, 10.0F),
+                PartPose.ZERO);
+        root.addOrReplaceChild("cockpit",
+                CubeListBuilder.create().texOffs(76, 16).addBox(-2.8F, -2.2F, -19.0F, 5.6F, 1.2F, 5.0F),
+                PartPose.ZERO);
+        root.addOrReplaceChild("left_engine_intake",
+                CubeListBuilder.create().texOffs(76, 26).addBox(-10.0F, -2.0F, 1.0F, 5.0F, 1.0F, 9.0F),
+                PartPose.ZERO);
+        root.addOrReplaceChild("right_engine_intake",
+                CubeListBuilder.create().texOffs(76, 26).addBox(5.0F, -2.0F, 1.0F, 5.0F, 1.0F, 9.0F),
+                PartPose.ZERO);
+        root.addOrReplaceChild("left_elevon",
+                CubeListBuilder.create().texOffs(76, 38).addBox(-24.0F, -1.8F, 14.0F, 10.0F, 1.0F, 5.0F),
+                PartPose.ZERO);
+        root.addOrReplaceChild("right_elevon",
+                CubeListBuilder.create().texOffs(76, 38).addBox(14.0F, -1.8F, 14.0F, 10.0F, 1.0F, 5.0F),
                 PartPose.ZERO);
         root.addOrReplaceChild("bomb",
-                CubeListBuilder.create().texOffs(0, 88).addBox(-2.0F, 3.0F, -5.0F, 4.0F, 4.0F, 10.0F),
+                CubeListBuilder.create().texOffs(76, 50).addBox(-2.0F, 1.5F, -5.0F, 4.0F, 4.0F, 10.0F),
                 PartPose.ZERO);
 
         return LayerDefinition.create(mesh, 128, 128);
