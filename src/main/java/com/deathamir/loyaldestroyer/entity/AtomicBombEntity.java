@@ -60,7 +60,7 @@ public final class AtomicBombEntity extends Entity {
         level().explode(this, x, y, z, 18.0F, Level.ExplosionInteraction.TNT);
         ServerLevel serverLevel = (ServerLevel) level();
         serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 4, 1.2, 0.8, 1.2, 0.0);
-        level().sendParticles(ParticleTypes.FLASH, x, y + 1.0, z, 2, 0.5, 0.5, 0.5, 0.0);
+        serverLevel.sendParticles(ParticleTypes.FLASH, x, y + 1.0, z, 2, 0.5, 0.5, 0.5, 0.0);
 
         for (int height = 1; height <= 18; height += 2) {
             double radius = 1.2 + height * 0.16;
@@ -68,9 +68,9 @@ public final class AtomicBombEntity extends Entity {
                 double radians = Math.toRadians(angle);
                 double px = x + Math.cos(radians) * radius;
                 double pz = z + Math.sin(radians) * radius;
-                level().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
                         px, y + height, pz, 5, 0.8, 1.0, 0.8, 0.025);
-                level().sendParticles(ParticleTypes.LARGE_SMOKE,
+                serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE,
                         px, y + height, pz, 3, 0.7, 0.8, 0.7, 0.015);
             }
         }
@@ -82,10 +82,10 @@ public final class AtomicBombEntity extends Entity {
                 double radians = Math.toRadians(angle);
                 double px = x + Math.cos(radians) * radius;
                 double pz = z + Math.sin(radians) * radius;
-                level().sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
                         px, capY + Math.sin(radians * 2.0) * 1.4, pz,
                         7, 1.4, 1.2, 1.4, 0.018);
-                level().sendParticles(ParticleTypes.LARGE_SMOKE,
+                serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE,
                         px, capY, pz, 5, 1.2, 1.0, 1.2, 0.012);
             }
         }
@@ -94,7 +94,7 @@ public final class AtomicBombEntity extends Entity {
             double angle = Math.toRadians(i * 7.5);
             double radius = 5.0 + (i % 6) * 1.8;
             Vec3 point = new Vec3(x + Math.cos(angle) * radius, y + 0.4, z + Math.sin(angle) * radius);
-            level().sendParticles(ParticleTypes.CLOUD, point.x, point.y, point.z, 8, 1.2, 0.3, 1.2, 0.12);
+            serverLevel.sendParticles(ParticleTypes.CLOUD, point.x, point.y, point.z, 8, 1.2, 0.3, 1.2, 0.12);
         }
 
         discard();
