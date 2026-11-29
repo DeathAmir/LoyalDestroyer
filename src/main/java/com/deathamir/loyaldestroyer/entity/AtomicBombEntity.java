@@ -58,7 +58,8 @@ public final class AtomicBombEntity extends Entity {
         double z = getZ();
 
         level().explode(this, x, y, z, 18.0F, Level.ExplosionInteraction.TNT);
-        ((ServerLevel) level()).sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 4, 1.2, 0.8, 1.2, 0.0);
+        ServerLevel serverLevel = (ServerLevel) level();
+        serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 4, 1.2, 0.8, 1.2, 0.0);
         level().sendParticles(ParticleTypes.FLASH, x, y + 1.0, z, 2, 0.5, 0.5, 0.5, 0.0);
 
         for (int height = 1; height <= 18; height += 2) {
