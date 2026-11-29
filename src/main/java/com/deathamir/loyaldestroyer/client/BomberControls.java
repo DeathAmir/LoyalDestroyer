@@ -10,7 +10,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
-import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = LoyalDestroyer.MOD_ID, value = Dist.CLIENT)
 public final class BomberControls {
