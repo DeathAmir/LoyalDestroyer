@@ -1,6 +1,10 @@
 {
   "itemGroup.loyaldestroyer": "Loyal Destroyer",
-  "item.loyaldestroyer.bomber": "Strategic Bomber",
-  "entity.loyaldestroyer.bomber": "Strategic Bomber",
-  "entity.loyaldestroyer.atomic_bomb": "Atomic Bomb"
+  "item.loyaldestroyer.bomber": "B-2 Spirit",
+  "item.loyaldestroyer.fat_man": "Fat Man",
+  "item.loyaldestroyer.little_boy": "Little Boy",
+  "item.loyaldestroyer.tsar_bomba": "Tsar Bomba",
+  "item.loyaldestroyer.gbu_57_mop": "GBU-57 MOP",
+  "entity.loyaldestroyer.bomber": "B-2 Spirit",
+  "entity.loyaldestroyer.atomic_bomb": "Bomb"
 }

@@ -16,7 +16,13 @@ public final class ModCreativeTabs {
             CREATIVE_TABS.register("main", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.loyaldestroyer"))
                     .icon(() -> new ItemStack(ModItems.BOMBER.get()))
-                    .displayItems((parameters, output) -> output.accept(ModItems.BOMBER.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.BOMBER.get());
+                        output.accept(ModItems.FAT_MAN.get());
+                        output.accept(ModItems.LITTLE_BOY.get());
+                        output.accept(ModItems.TSAR_BOMBA.get());
+                        output.accept(ModItems.GBU_57_MOP.get());
+                    })
                     .build());
 
     private ModCreativeTabs() {
