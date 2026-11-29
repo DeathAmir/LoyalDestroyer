@@ -5,6 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -36,7 +37,11 @@ public final class AtomicBombEntity extends Entity {
             return;
         }
 
-        if (onGround() || horizontalCollision || tickCount > 180) {
+        Vec3 motion = getDeltaMovement();
+        setDeltaMovement(motion.x * 0.99, Math.max(motion.y - 0.04, -1.5), motion.z * 0.99);
+        move(MoverType.SELF, getDeltaMovement());
+
+        if (onGround() || horizontalCollision || verticalCollision || tickCount > 180) {
             detonate();
         }
     }
