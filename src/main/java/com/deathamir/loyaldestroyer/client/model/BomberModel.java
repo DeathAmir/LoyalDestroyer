@@ -64,43 +64,43 @@ public final class BomberModel extends HierarchicalModel<BomberEntity> {
                 PartPose.ZERO);
 
         root.addOrReplaceChild("left_engine_cowling_1",
-                CubeListBuilder.create().texOffs(0, 144).addBox(-32.8F, -3.7F, -8.0F, 7.6F, 1.0F, 14.0F),
+                CubeListBuilder.create().texOffs(0, 96).addBox(-32.8F, -3.7F, -8.0F, 7.6F, 1.0F, 14.0F),
                 PartPose.ZERO);
         root.addOrReplaceChild("left_engine_cowling_2",
-                CubeListBuilder.create().texOffs(48, 144).addBox(-19.8F, -3.9F, -9.0F, 8.0F, 1.0F, 15.0F),
+                CubeListBuilder.create().texOffs(48, 96).addBox(-19.8F, -3.9F, -9.0F, 8.0F, 1.0F, 15.0F),
                 PartPose.ZERO);
         root.addOrReplaceChild("right_engine_cowling_1",
-                CubeListBuilder.create().texOffs(0, 144).addBox(25.2F, -3.7F, -8.0F, 7.6F, 1.0F, 14.0F),
+                CubeListBuilder.create().texOffs(0, 96).addBox(25.2F, -3.7F, -8.0F, 7.6F, 1.0F, 14.0F),
                 PartPose.ZERO);
         root.addOrReplaceChild("right_engine_cowling_2",
-                CubeListBuilder.create().texOffs(48, 144).addBox(11.8F, -3.9F, -9.0F, 8.0F, 1.0F, 15.0F),
+                CubeListBuilder.create().texOffs(48, 96).addBox(11.8F, -3.9F, -9.0F, 8.0F, 1.0F, 15.0F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("cockpit_upper",
-                CubeListBuilder.create().texOffs(0, 176).addBox(-3.0F, -5.0F, -26.0F, 6.0F, 2.4F, 9.0F),
+                CubeListBuilder.create().texOffs(0, 80).addBox(-3.0F, -5.0F, -26.0F, 6.0F, 2.4F, 9.0F),
                 PartPose.ZERO);
         root.addOrReplaceChild("cockpit_glass",
-                CubeListBuilder.create().texOffs(32, 176).addBox(-2.5F, -5.6F, -24.0F, 5.0F, 1.2F, 5.0F),
+                CubeListBuilder.create().texOffs(32, 80).addBox(-2.5F, -5.6F, -24.0F, 5.0F, 1.2F, 5.0F),
                 PartPose.ZERO);
         root.addOrReplaceChild("left_cheek",
-                CubeListBuilder.create().texOffs(64, 176).addBox(-4.0F, -3.8F, -25.0F, 1.2F, 2.0F, 7.0F),
+                CubeListBuilder.create().texOffs(64, 80).addBox(-4.0F, -3.8F, -25.0F, 1.2F, 2.0F, 7.0F),
                 PartPose.ZERO);
         root.addOrReplaceChild("right_cheek",
-                CubeListBuilder.create().texOffs(64, 176).addBox(2.8F, -3.8F, -25.0F, 1.2F, 2.0F, 7.0F),
+                CubeListBuilder.create().texOffs(64, 80).addBox(2.8F, -3.8F, -25.0F, 1.2F, 2.0F, 7.0F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("vertical_tail",
-                CubeListBuilder.create().texOffs(96, 176).addBox(-1.4F, -10.0F, 21.0F, 2.8F, 12.0F, 8.0F),
+                CubeListBuilder.create().texOffs(96, 80).addBox(-1.4F, -10.0F, 21.0F, 2.8F, 12.0F, 8.0F),
                 PartPose.ZERO);
         root.addOrReplaceChild("left_tailplane",
-                CubeListBuilder.create().texOffs(112, 112).addBox(-13.0F, -2.0F, 21.0F, 13.0F, 2.0F, 7.0F),
+                CubeListBuilder.create().texOffs(112, 80).addBox(-13.0F, -2.0F, 21.0F, 13.0F, 2.0F, 7.0F),
                 PartPose.ZERO);
         root.addOrReplaceChild("right_tailplane",
-                CubeListBuilder.create().texOffs(112, 112).addBox(0.0F, -2.0F, 21.0F, 13.0F, 2.0F, 7.0F),
+                CubeListBuilder.create().texOffs(112, 80).addBox(0.0F, -2.0F, 21.0F, 13.0F, 2.0F, 7.0F),
                 PartPose.ZERO);
 
         root.addOrReplaceChild("bomb_bay",
-                CubeListBuilder.create().texOffs(160, 112).addBox(-2.4F, 3.0F, -1.0F, 4.8F, 4.0F, 13.0F),
+                CubeListBuilder.create().texOffs(80, 112).addBox(-2.4F, 3.0F, -1.0F, 4.8F, 4.0F, 13.0F),
                 PartPose.ZERO);
 
         addPropeller(root, "propeller_left_outer", -29.0F);
@@ -108,15 +108,15 @@ public final class BomberModel extends HierarchicalModel<BomberEntity> {
         addPropeller(root, "propeller_right_inner", 16.0F);
         addPropeller(root, "propeller_right_outer", 29.0F);
 
-        return LayerDefinition.create(mesh, 256, 256);
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     private static void addPropeller(PartDefinition root, String name, float x) {
         root.addOrReplaceChild(name,
                 CubeListBuilder.create()
-                        .texOffs(208, 0).addBox(-0.65F, -7.0F, -12.0F, 1.3F, 6.0F, 0.8F)
-                        .texOffs(208, 0).addBox(-0.65F, 1.0F, -12.0F, 1.3F, 6.0F, 0.8F)
-                        .texOffs(224, 0).addBox(-1.2F, -1.2F, -12.4F, 2.4F, 2.4F, 1.6F),
+                        .texOffs(96, 0).addBox(-0.65F, -7.0F, -12.0F, 1.3F, 6.0F, 0.8F)
+                        .texOffs(96, 0).addBox(-0.65F, 1.0F, -12.0F, 1.3F, 6.0F, 0.8F)
+                        .texOffs(112, 0).addBox(-1.2F, -1.2F, -12.4F, 2.4F, 2.4F, 1.6F),
                 PartPose.offset(x, -0.8F, -10.0F));
     }
 
