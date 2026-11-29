@@ -1,25 +1,35 @@
+# LoyalDestroyer
 
-Installation information
-=======
+A NeoForge 1.21.1 mod by DeathAmir.
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+## Features
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+- Spawn a custom bomber aircraft with the Bomber item.
+- The aircraft flies forward with a detailed custom 3D model.
+- Its bomb is visibly attached beneath the fuselage and is released during flight.
+- The bomb falls under Minecraft gravity and detonates on impact.
+- Detonation creates a large in-game explosion and a tall mushroom-cloud particle effect.
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+## Build
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+Requires Java 21.
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+```bash
+./gradlew clean build
+```
+
+The mod JAR is generated in `build/libs/`.
+
+## Install
+
+Install NeoForge 21.1.235 for Minecraft 1.21.1, then place the generated JAR in the `mods` folder.
+
+In Creative mode, use:
+
+```
+/give @p loyaldestroyer:bomber
+```
+
+Right-click to launch the bomber. It releases its bomb automatically during its flight.
+
+All destruction and effects are fictional Minecraft gameplay mechanics.
