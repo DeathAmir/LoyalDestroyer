@@ -108,7 +108,7 @@ public final class BomberModel extends HierarchicalModel<BomberEntity> {
         addPropeller(root, "propeller_right_inner", 16.0F);
         addPropeller(root, "propeller_right_outer", 29.0F);
 
-        return LayerDefinition.create(mesh, 512, 512);
+        return LayerDefinition.create(mesh, 256, 256);
     }
 
     private static void addPropeller(PartDefinition root, String name, float x) {

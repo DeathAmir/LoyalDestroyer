@@ -2,6 +2,8 @@ package com.deathamir.loyaldestroyer.entity;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -11,6 +13,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public final class AtomicBombEntity extends Entity {
+    private static final EntityDataAccessor<Boolean> DETONATED =
+            SynchedEntityData.defineId(AtomicBombEntity.class, EntityDataSerializers.BOOLEAN);
     private boolean detonated;
     private BombKind kind;
     private int visualAge;
@@ -26,11 +30,13 @@ public final class AtomicBombEntity extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DETONATED, false);
     }
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         detonated = tag.getBoolean("Detonated");
+        entityData.set(DETONATED, detonated);
         visualAge = tag.getInt("VisualAge");
         String savedKind = tag.getString("BombKind");
         try {
@@ -48,7 +54,7 @@ public final class AtomicBombEntity extends Entity {
     }
 
     public boolean isDetonated() {
-        return detonated;
+        return detonated || entityData.get(DETONATED);
     }
 
     @Override
@@ -79,6 +85,7 @@ public final class AtomicBombEntity extends Entity {
             return;
         }
         detonated = true;
+        entityData.set(DETONATED, true);
         visualAge = 0;
         setNoGravity(true);
         setDeltaMovement(Vec3.ZERO);
