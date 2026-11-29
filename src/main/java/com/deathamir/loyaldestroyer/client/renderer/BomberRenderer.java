@@ -4,14 +4,14 @@ import com.deathamir.loyaldestroyer.client.LoyalDestroyerClient;
 import com.deathamir.loyaldestroyer.client.model.BomberModel;
 import com.deathamir.loyaldestroyer.entity.BomberEntity;
 import com.mojang.math.Axis;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 
 public final class BomberRenderer extends EntityRenderer<BomberEntity> {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.withDefaultNamespace("textures/block/black_concrete.png");
+            ResourceLocation.fromNamespaceAndPath("loyaldestroyer", "textures/entity/bomber.png");
     private final BomberModel model;
 
     public BomberRenderer(EntityRendererProvider.Context context) {
@@ -26,7 +26,7 @@ public final class BomberRenderer extends EntityRenderer<BomberEntity> {
                        net.minecraft.client.renderer.MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
-        poseStack.translate(0.0, 0.2, 0.0);
+        poseStack.mulPose(Axis.XP.rotationDegrees(entity.getXRot()));
         poseStack.scale(0.85F, 0.85F, 0.85F);
         model.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTick, 0.0F, 0.0F);
         model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),

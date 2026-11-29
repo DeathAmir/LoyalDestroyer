@@ -19,6 +19,10 @@ public final class BombItem extends Item {
         this.kind = kind;
     }
 
+    public BombKind getKind() {
+        return kind;
+    }
+
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);

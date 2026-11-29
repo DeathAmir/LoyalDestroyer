@@ -21,12 +21,12 @@ public final class BomberItem extends Item {
         if (!level.isClientSide) {
             Vec3 direction = player.getLookAngle().normalize();
             BomberEntity bomber = new BomberEntity(ModEntities.BOMBER.get(), level);
-            bomber.setPos(player.getX() + direction.x * 4.0, player.getY() + 5.0,
-                    player.getZ() + direction.z * 4.0);
+            bomber.setPos(player.getX() + direction.x * 3.0, player.getY() + 3.0,
+                    player.getZ() + direction.z * 3.0);
             bomber.setYRot(player.getYRot());
-            bomber.setXRot(0.0F);
+            bomber.setXRot(player.getXRot());
             level.addFreshEntity(bomber);
-            if (!player.getAbilities().instabuild) {
+            if (player.startRiding(bomber) && !player.getAbilities().instabuild) {
                 stack.shrink(1);
             }
         }

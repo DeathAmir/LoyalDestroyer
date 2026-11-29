@@ -6,5 +6,7 @@
   "item.loyaldestroyer.tsar_bomba": "Tsar Bomba",
   "item.loyaldestroyer.gbu_57_mop": "GBU-57 MOP",
   "entity.loyaldestroyer.bomber": "B-2 Spirit",
-  "entity.loyaldestroyer.atomic_bomb": "Bomb"
+  "entity.loyaldestroyer.atomic_bomb": "Bomb",
+  "key.loyaldestroyer.drop_bomb": "Release installed bomb",
+  "key.categories.loyaldestroyer": "Loyal Destroyer"
 }
