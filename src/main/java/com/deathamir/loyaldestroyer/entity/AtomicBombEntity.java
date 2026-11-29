@@ -13,6 +13,7 @@ import net.minecraft.world.phys.Vec3;
 public final class AtomicBombEntity extends Entity {
     private boolean detonated;
     private BombKind kind;
+    private int visualAge;
 
     public AtomicBombEntity(EntityType<? extends AtomicBombEntity> type, Level level) {
         this(type, level, BombKind.FAT_MAN);
@@ -30,6 +31,7 @@ public final class AtomicBombEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         detonated = tag.getBoolean("Detonated");
+        visualAge = tag.getInt("VisualAge");
         String savedKind = tag.getString("BombKind");
         try {
             kind = BombKind.valueOf(savedKind);
@@ -41,13 +43,25 @@ public final class AtomicBombEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putBoolean("Detonated", detonated);
+        tag.putInt("VisualAge", visualAge);
         tag.putString("BombKind", kind.name());
+    }
+
+    public boolean isDetonated() {
+        return detonated;
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide || detonated) {
+        if (level().isClientSide) {
+            return;
+        }
+        if (detonated) {
+            tickExplosionVisuals((ServerLevel) level());
+            if (visualAge >= (kind.nuclear() ? 150 : 48)) {
+                discard();
+            }
             return;
         }
 
@@ -65,66 +79,102 @@ public final class AtomicBombEntity extends Entity {
             return;
         }
         detonated = true;
+        visualAge = 0;
+        setNoGravity(true);
+        setDeltaMovement(Vec3.ZERO);
 
         double x = getX();
         double y = getY();
         double z = getZ();
         ServerLevel serverLevel = (ServerLevel) level();
-
         serverLevel.explode(this, x, y, z, kind.power(), Level.ExplosionInteraction.TNT);
 
-        if (kind.nuclear()) {
-            spawnMushroomCloud(serverLevel, x, y, z, kind.cloudScale());
-        } else {
-            serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 5, 1.5, 0.8, 1.5, 0.02);
-            serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y + 1.0, z,
-                    65, 3.2, 1.0, 3.2, 0.035);
-            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 2.0, z,
-                    38, 2.5, 1.4, 2.5, 0.025);
-        }
-
-        discard();
+        serverLevel.sendParticles(ParticleTypes.FLASH, x, y + 1.0, z, 1, 0.0, 0.0, 0.0, 0.0);
+        serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y + 1.0, z, 1, 0.0, 0.0, 0.0, 0.0);
+        serverLevel.sendParticles(ParticleTypes.FLAME, x, y + 1.0, z, 90, 5.0, 2.0, 5.0, 0.22);
+        serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 2.0, z, 70, 4.0, 2.5, 4.0, 0.09);
+        serverLevel.sendParticles(ParticleTypes.CLOUD, x, y + 0.5, z, 45, 5.0, 0.4, 5.0, 0.16);
     }
 
-    private void spawnMushroomCloud(ServerLevel level, double x, double y, double z, double scale) {
-        level.sendParticles(ParticleTypes.FLASH, x, y + 1.0, z, 3, 0.8, 0.8, 0.8, 0.0);
-        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, x, y + 1.0, z, 8, 2.0, 1.0, 2.0, 0.0);
+    private void tickExplosionVisuals(ServerLevel level) {
+        visualAge++;
+        double x = getX();
+        double y = getY();
+        double z = getZ();
 
-        int stemHeight = (int) (25.0 * scale);
-        for (int height = 1; height <= stemHeight; height += 2) {
-            double radius = (1.5 + height * 0.13) * scale;
-            for (int angle = 0; angle < 360; angle += 24) {
-                double radians = Math.toRadians(angle);
-                double px = x + Math.cos(radians) * radius;
-                double pz = z + Math.sin(radians) * radius;
-                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                        px, y + height, pz, 6, 0.9 * scale, 1.1 * scale, 0.9 * scale, 0.025);
-                level.sendParticles(ParticleTypes.LARGE_SMOKE,
-                        px, y + height, pz, 4, 0.7 * scale, 0.9 * scale, 0.7 * scale, 0.018);
+        if (!kind.nuclear()) {
+            if (visualAge < 38 && visualAge % 2 == 0) {
+                double radius = 2.0 + visualAge * 0.28;
+                emitRing(level, x, y + 0.3, z, radius, 28, ParticleTypes.FLAME, 1, 0.2);
+                emitRing(level, x, y + visualAge * 0.12, z, radius * 0.72, 22,
+                        ParticleTypes.LARGE_SMOKE, 2, 0.07);
             }
+            if (visualAge % 3 == 0 && visualAge < 45) {
+                level.sendParticles(ParticleTypes.SMOKE, x, y + visualAge * 0.18, z,
+                        18, 2.8, 1.1, 2.8, 0.045);
+            }
+            return;
         }
 
-        double capY = y + stemHeight + 2.0;
-        for (int ring = 1; ring <= 5; ring++) {
-            double radius = ring * 2.7 * scale;
-            for (int angle = 0; angle < 360; angle += 12) {
-                double radians = Math.toRadians(angle);
-                double px = x + Math.cos(radians) * radius;
-                double pz = z + Math.sin(radians) * radius;
-                double py = capY + Math.sin(radians * 2.0) * 1.7 * scale;
-                level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                        px, py, pz, 7, 1.5 * scale, 1.2 * scale, 1.5 * scale, 0.02);
-                level.sendParticles(ParticleTypes.LARGE_SMOKE,
-                        px, py, pz, 5, 1.2 * scale, 1.0 * scale, 1.2 * scale, 0.014);
-            }
+        double scale = kind.cloudScale();
+        if (visualAge < 24 && visualAge % 2 == 0) {
+            double radius = (2.5 + visualAge * 0.95) * scale;
+            emitRing(level, x, y + visualAge * 0.15, z, radius, 40,
+                    ParticleTypes.FLAME, 2, 0.18 * scale);
+            emitRing(level, x, y + visualAge * 0.2, z, radius * 0.78, 32,
+                    ParticleTypes.CLOUD, 2, 0.13 * scale);
         }
 
-        for (int i = 0; i < 64; i++) {
-            double angle = Math.toRadians(i * 5.625);
-            double radius = (5.0 + (i % 8) * 1.6) * scale;
-            level.sendParticles(ParticleTypes.CLOUD,
-                    x + Math.cos(angle) * radius, y + 0.5, z + Math.sin(angle) * radius,
-                    5, 1.3 * scale, 0.35, 1.3 * scale, 0.1);
+        if (visualAge >= 5 && visualAge <= 112 && visualAge % 3 == 0) {
+            double rise = Math.min(visualAge * 0.92, 82.0 * scale);
+            double stemRadius = (2.0 + visualAge * 0.055) * scale;
+            emitSmokeRing(level, x, y + rise, z, stemRadius, 24, scale);
+            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                    x, y + rise * 0.55, z, 16, stemRadius * 0.45, 2.2 * scale,
+                    stemRadius * 0.45, 0.035);
+        }
+
+        if (visualAge >= 24 && visualAge <= 138 && visualAge % 3 == 0) {
+            double capProgress = Math.min(1.0, (visualAge - 20.0) / 75.0);
+            double capY = y + (25.0 + capProgress * 45.0) * scale;
+            double capRadius = (5.0 + capProgress * 24.0) * scale;
+            for (int ring = 0; ring < 4; ring++) {
+                double ringRadius = capRadius * (0.32 + ring * 0.23);
+                double ringY = capY + Math.sin(ring * 1.4 + visualAge * 0.045) * 2.0 * scale;
+                emitSmokeRing(level, x, ringY, z, ringRadius, 28, scale);
+            }
+            level.sendParticles(ParticleTypes.CLOUD, x, capY, z, 22,
+                    capRadius * 0.72, 3.5 * scale, capRadius * 0.72, 0.025);
+        }
+
+        if (visualAge > 55 && visualAge % 7 == 0) {
+            double falloutRadius = (12.0 + visualAge * 0.22) * scale;
+            emitRing(level, x, y + 1.5, z, falloutRadius, 36,
+                    ParticleTypes.CLOUD, 2, 0.08);
+        }
+    }
+
+    private void emitSmokeRing(ServerLevel level, double x, double y, double z,
+                               double radius, int points, double scale) {
+        for (int i = 0; i < points; i++) {
+            double angle = Math.PI * 2.0 * i / points;
+            double wobble = 1.0 + Math.sin(angle * 5.0 + visualAge * 0.09) * 0.12;
+            double px = x + Math.cos(angle) * radius * wobble;
+            double pz = z + Math.sin(angle) * radius * wobble;
+            level.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, px, y, pz,
+                    2, 0.65 * scale, 1.0 * scale, 0.65 * scale, 0.012);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, px, y + 0.4 * scale, pz,
+                    1, 0.5 * scale, 0.8 * scale, 0.5 * scale, 0.009);
+        }
+    }
+
+    private void emitRing(ServerLevel level, double x, double y, double z, double radius,
+                          int points, net.minecraft.core.particles.ParticleOptions particle,
+                          int count, double speed) {
+        for (int i = 0; i < points; i++) {
+            double angle = Math.PI * 2.0 * i / points;
+            level.sendParticles(particle, x + Math.cos(angle) * radius, y,
+                    z + Math.sin(angle) * radius, count, 0.18, 0.3, 0.18, speed);
         }
     }
 }

@@ -23,8 +23,10 @@ public final class AtomicBombRenderer extends EntityRenderer<AtomicBombEntity> {
     public void render(AtomicBombEntity entity, float entityYaw, float partialTick,
                        com.mojang.blaze3d.vertex.PoseStack poseStack,
                        net.minecraft.client.renderer.MultiBufferSource buffer, int packedLight) {
+        if (entity.isDetonated()) {
+            return;
+        }
         poseStack.pushPose();
-        poseStack.translate(0.0, 0.0, 0.0);
         poseStack.scale(0.72F, 0.72F, 0.72F);
         model.setupAnim(entity, 0.0F, 0.0F, entity.tickCount + partialTick, 0.0F, 0.0F);
         model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),
