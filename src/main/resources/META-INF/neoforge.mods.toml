@@ -12,7 +12,7 @@ description='''A fictional Minecraft bomber aircraft, impact detonation and cine
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
-versionRange="[21.1.235,)"
+versionRange="[21.1.265,)"
 ordering="NONE"
 side="BOTH"
 
