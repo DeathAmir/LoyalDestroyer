@@ -1,5 +1,6 @@
 package com.deathamir.loyaldestroyer;
 
+import com.deathamir.loyaldestroyer.registry.ModCreativeTabs;
 import com.deathamir.loyaldestroyer.registry.ModEntities;
 import com.deathamir.loyaldestroyer.registry.ModItems;
 import net.neoforged.bus.api.IEventBus;
@@ -13,6 +14,7 @@ public final class LoyalDestroyer {
     public LoyalDestroyer() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ModItems.ITEMS.register(modBus);
+        ModCreativeTabs.CREATIVE_TABS.register(modBus);
         ModEntities.ENTITY_TYPES.register(modBus);
     }
 }
