@@ -96,6 +96,13 @@ public final class BomberEntity extends Entity {
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
 
+        if (held.isEmpty() && getPassengers().isEmpty()) {
+            if (!level().isClientSide) {
+                player.startRiding(this);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+
         if (player == getControllingPassenger() && held.isEmpty()) {
             if (!hasBombs()) {
                 return InteractionResult.PASS;
