@@ -108,7 +108,7 @@ public class BombEntity extends Entity {
             return;
         }
         BlockHitResult hit = sl.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, this));
+                ClipContext.Fluid.ANY, this));
         if (hit.getType() != HitResult.Type.MISS) {
             impact(sl, hit.getLocation(), v);
             return;
