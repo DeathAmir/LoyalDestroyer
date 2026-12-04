@@ -83,10 +83,20 @@ void main() {
         float g = clamp(heat * (0.65 + 0.7 * n), 0.0, 1.0);
         col = ramp(g) * 1.4;
         a = alpha * smoothstep(0.1, 0.5, ndv * 0.9 + n * 0.6 - diss);
-    } else if (mode < 0.9) {
+    } else if (mode < 0.82) {
         float band = 0.35 + 0.65 * n;
         col = mix(vec3(0.85, 0.92, 1.0), vec3(1.0, 0.75, 0.45), heat);
         a = alpha * band * (0.25 + 0.75 * rim);
+    } else if (mode < 0.94) {
+        float depth = clamp(0.35 + n * 0.45 + lightUp * 0.25, 0.0, 1.0);
+        float fresnel = pow(1.0 - ndv, 2.2);
+        vec3 deepWater = vec3(0.015, 0.19, 0.31);
+        vec3 shallowWater = vec3(0.10, 0.58, 0.72);
+        vec3 foam = vec3(0.78, 0.94, 1.0);
+        col = mix(deepWater, shallowWater, depth);
+        col = mix(col, foam, clamp(fresnel * 0.8 + n * 0.24, 0.0, 0.72));
+        float body = smoothstep(0.22, 0.58, n + ndv * 0.45 - diss * 0.6);
+        a = alpha * body * (0.58 + 0.42 * fresnel);
     } else {
         vec3 dust = mix(vec3(0.25, 0.19, 0.13), vec3(0.62, 0.52, 0.4), n) * (0.4 + 0.7 * lightUp);
         float glow = clamp(heat * (0.6 + n2), 0.0, 1.0);
