@@ -123,9 +123,14 @@ public class BombEntity extends Entity {
             Vec3 target = new Vec3(entityData.get(TARGET_X), entityData.get(TARGET_Y), entityData.get(TARGET_Z));
             Vec3 toTarget = target.subtract(position());
             if (toTarget.lengthSqr() > 1.0) {
-                double guidedSpeed = Math.max(2.4, Math.min(MAX_SPEED, v.length()));
+                double guidedSpeed = Math.max(4.5, Math.min(8.0, Math.max(v.length(), 4.5)));
                 Vec3 desired = toTarget.normalize().scale(guidedSpeed);
-                v = v.lerp(desired, 0.22);
+                v = v.lerp(desired, 0.48);
+                if (v.length() > 8.0) v = v.scale(8.0 / v.length());
+                if (toTarget.length() < 3.0) {
+                    impact(sl, target, v);
+                    return;
+                }
             }
         }
         setDeltaMovement(v);

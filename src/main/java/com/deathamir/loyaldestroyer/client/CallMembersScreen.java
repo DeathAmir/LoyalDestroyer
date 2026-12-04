@@ -3,88 +3,133 @@ package com.deathamir.loyaldestroyer.client;
 import com.deathamir.loyaldestroyer.core.AircraftType;
 import com.deathamir.loyaldestroyer.core.BombType;
 import com.deathamir.loyaldestroyer.network.CallMembersPayload;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class CallMembersScreen extends Screen {
-    private EditBox xField;
-    private EditBox yField;
-    private EditBox zField;
+    private final List<Vec3> targets = new ArrayList<>();
     private int bombIndex;
     private int aircraftIndex;
+    private int mapLeft;
+    private int mapTop;
+    private int mapWidth;
+    private int mapHeight;
+    private static final double MAP_RANGE = 512.0;
 
     public CallMembersScreen() {
-        super(Component.literal("CALL OF MEMBERS"));
+        super(Component.literal("CALL OF MEMBERS // TACTICAL AIR SUPPORT"));
     }
 
     @Override
     protected void init() {
-        int cx = width / 2;
-        int top = height / 2 - 92;
-        xField = new EditBox(font, cx - 100, top + 28, 62, 20, Component.literal("X"));
-        yField = new EditBox(font, cx - 31, top + 28, 62, 20, Component.literal("Y"));
-        zField = new EditBox(font, cx + 38, top + 28, 62, 20, Component.literal("Z"));
-        xField.setValue(Integer.toString((int) minecraft.player.getX()));
-        yField.setValue(Integer.toString((int) minecraft.player.getY()));
-        zField.setValue(Integer.toString((int) minecraft.player.getZ()));
-        addRenderableWidget(xField);
-        addRenderableWidget(yField);
-        addRenderableWidget(zField);
-        addRenderableWidget(Button.builder(bombLabel(), b -> {
-            bombIndex = (bombIndex + 1) % BombType.values().length;
-            b.setMessage(bombLabel());
-        }).bounds(cx - 100, top + 58, 200, 20).build());
-        addRenderableWidget(Button.builder(aircraftLabel(), b -> {
-            aircraftIndex = (aircraftIndex + 1) % AircraftType.values().length;
-            b.setMessage(aircraftLabel());
-        }).bounds(cx - 100, top + 84, 200, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("REQUEST AIRSTRIKE"), b -> submit())
-                .bounds(cx - 100, top + 116, 200, 22).build());
+        int panelWidth = Math.min(650, width - 24);
+        int panelHeight = Math.min(390, height - 24);
+        int left = (width - panelWidth) / 2;
+        int top = (height - panelHeight) / 2;
+        mapLeft = left + 18;
+        mapTop = top + 54;
+        mapWidth = Math.min(390, panelWidth - 250);
+        mapHeight = panelHeight - 116;
+        int right = mapLeft + mapWidth + 16;
+        addRenderableWidget(Button.builder(Component.literal("PAYLOAD: " + BombType.values()[bombIndex].id().toUpperCase()),
+                b -> { bombIndex = (bombIndex + 1) % BombType.values().length; b.setMessage(Component.literal(
+                        "PAYLOAD: " + BombType.values()[bombIndex].id().toUpperCase())); })
+                .bounds(right, mapTop + 4, panelWidth - mapWidth - 54, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("AIRCRAFT: " + AircraftType.values()[aircraftIndex].id().toUpperCase()),
+                b -> { aircraftIndex = (aircraftIndex + 1) % AircraftType.values().length; b.setMessage(Component.literal(
+                        "AIRCRAFT: " + AircraftType.values()[aircraftIndex].id().toUpperCase())); })
+                .bounds(right, mapTop + 32, panelWidth - mapWidth - 54, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("MARK PLAYER POSITION"),
+                b -> addTarget(minecraft.player.position())).bounds(right, mapTop + 68,
+                panelWidth - mapWidth - 54, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("REMOVE LAST MARK"),
+                b -> { if (!targets.isEmpty()) targets.remove(targets.size() - 1); })
+                .bounds(right, mapTop + 94, panelWidth - mapWidth - 54, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("CLEAR ALL MARKS"),
+                b -> targets.clear()).bounds(right, mapTop + 120, panelWidth - mapWidth - 54, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("DISPATCH " + targets.size() + " STRIKE(S)"),
+                b -> dispatch()).bounds(right, mapTop + mapHeight - 4, panelWidth - mapWidth - 54, 24).build());
         addRenderableWidget(Button.builder(Component.literal("CANCEL"), b -> onClose())
-                .bounds(cx - 100, top + 143, 200, 20).build());
+                .bounds(right, mapTop + mapHeight + 24, panelWidth - mapWidth - 54, 20).build());
     }
 
-    private Component bombLabel() {
-        return Component.literal("Payload: " + BombType.values()[bombIndex].id().toUpperCase());
+    private void addTarget(Vec3 pos) {
+        if (targets.size() >= 8) return;
+        targets.add(new Vec3(pos.x, pos.y, pos.z));
     }
 
-    private Component aircraftLabel() {
-        return Component.literal("Aircraft: " + AircraftType.values()[aircraftIndex].id().toUpperCase());
+    private void dispatch() {
+        if (targets.isEmpty() || minecraft.player == null) return;
+        PacketDistributor.sendToServer(new CallMembersPayload(List.copyOf(targets), bombIndex, aircraftIndex));
+        onClose();
     }
 
-    private void submit() {
-        try {
-            double x = Double.parseDouble(xField.getValue());
-            double y = Double.parseDouble(yField.getValue());
-            double z = Double.parseDouble(zField.getValue());
-            PacketDistributor.sendToServer(new CallMembersPayload(x, y, z, bombIndex, aircraftIndex));
-            onClose();
-        } catch (NumberFormatException ignored) {
-            if (minecraft.player != null) {
-                minecraft.player.displayClientMessage(Component.literal("Invalid coordinates."), true);
-            }
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && mouseX >= mapLeft && mouseX <= mapLeft + mapWidth
+                && mouseY >= mapTop && mouseY <= mapTop + mapHeight && minecraft.player != null) {
+            double nx = (mouseX - mapLeft) / mapWidth - 0.5;
+            double nz = (mouseY - mapTop) / mapHeight - 0.5;
+            double x = minecraft.player.getX() + nx * MAP_RANGE;
+            double z = minecraft.player.getZ() + nz * MAP_RANGE;
+            int y = minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(z));
+            addTarget(new Vec3(x, y, z));
+            return true;
         }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
     public void render(GuiGraphics gui, int mouseX, int mouseY, float partialTick) {
         renderBackground(gui, mouseX, mouseY, partialTick);
-        int cx = width / 2;
-        int top = height / 2 - 92;
-        gui.fill(cx - 112, top, cx + 112, top + 174, 0xE8101820);
-        gui.fill(cx - 112, top, cx + 112, top + 2, 0xFF53D7C2);
-        gui.drawCenteredString(font, "CALL OF MEMBERS", cx, top + 9, 0xFFE9F7FF);
-        gui.drawCenteredString(font, "TARGET COORDINATES", cx, top + 18, 0xFF91AAB8);
+        int panelWidth = Math.min(650, width - 24);
+        int panelHeight = Math.min(390, height - 24);
+        int left = (width - panelWidth) / 2;
+        int top = (height - panelHeight) / 2;
+        gui.fill(left, top, left + panelWidth, top + panelHeight, 0xF00A1720);
+        gui.fill(left, top, left + panelWidth, top + 3, 0xFF42D8C2);
+        gui.drawString(font, "CALL OF MEMBERS", left + 18, top + 14, 0xFFE9F7FF, false);
+        gui.drawString(font, "TACTICAL TOP-DOWN MAP  /  CLICK TO MARK  /  MAX 8 TARGETS",
+                left + 18, top + 32, 0xFF8DAEBC, false);
+        gui.fill(mapLeft, mapTop, mapLeft + mapWidth, mapTop + mapHeight, 0xFF102B31);
+        for (int i = 0; i <= 8; i++) {
+            int gx = mapLeft + i * mapWidth / 8;
+            int gz = mapTop + i * mapHeight / 8;
+            gui.fill(gx, mapTop, gx + 1, mapTop + mapHeight, 0x3353D7C2);
+            gui.fill(mapLeft, gz, mapLeft + mapWidth, gz + 1, 0x3353D7C2);
+        }
+        gui.fill(mapLeft + mapWidth / 2 - 1, mapTop, mapLeft + mapWidth / 2 + 1,
+                mapTop + mapHeight, 0x7753D7C2);
+        gui.fill(mapLeft, mapTop + mapHeight / 2 - 1, mapLeft + mapWidth,
+                mapTop + mapHeight / 2 + 1, 0x7753D7C2);
+        int px = mapLeft + mapWidth / 2;
+        int pz = mapTop + mapHeight / 2;
+        gui.fill(px - 4, pz - 4, px + 5, pz + 5, 0xFFFFFFFF);
+        if (minecraft.player != null) {
+            gui.drawString(font, "YOU", px + 7, pz - 4, 0xFFFFFFFF, true);
+            for (int i = 0; i < targets.size(); i++) {
+                Vec3 target = targets.get(i);
+                int tx = mapLeft + (int) ((target.x - minecraft.player.getX()) / MAP_RANGE * mapWidth) + mapWidth / 2;
+                int tz = mapTop + (int) ((target.z - minecraft.player.getZ()) / MAP_RANGE * mapHeight) + mapHeight / 2;
+                gui.fill(tx - 5, tz - 5, tx + 6, tz + 6, 0xFFFFC45B);
+                gui.drawString(font, Integer.toString(i + 1), tx + 7, tz - 4, 0xFFFFE7B3, true);
+            }
+        }
+        gui.drawString(font, "RANGE: 512 BLOCKS  |  MARKS: " + targets.size() + "/8",
+                mapLeft, mapTop + mapHeight + 8, 0xFF8DAEBC, false);
         super.render(gui, mouseX, mouseY, partialTick);
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    public boolean isPauseScreen() { return false; }
 }

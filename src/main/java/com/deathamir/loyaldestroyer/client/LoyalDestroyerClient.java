@@ -28,7 +28,7 @@ public final class LoyalDestroyerClient {
     public static final KeyMapping BAY = key("bay_doors", GLFW.GLFW_KEY_B);
     public static final KeyMapping GEAR = key("landing_gear", GLFW.GLFW_KEY_R);
     public static final KeyMapping DISMOUNT = key("leave_aircraft", GLFW.GLFW_KEY_X);
-    public static final KeyMapping RADAR = key("radar_lock", GLFW.GLFW_KEY_T);
+    public static final KeyMapping RADAR = key("radar_lock", GLFW.GLFW_KEY_N);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping("key.loyaldestroyer." + name, InputConstants.Type.KEYSYM, code, CATEGORY);

@@ -7,14 +7,14 @@
   "item.loyaldestroyer.tsar_bomba": "تزار بومبا (بمب اتمی)",
   "item.loyaldestroyer.gbu_57_mop": "جی‌بی‌یو-۵۷ ام‌او‌پی (سنگرشکن)",
   "item.loyaldestroyer.call_of_members": "فراخوان پشتیبانی هوایی",
-  "tooltip.loyaldestroyer.call_of_members": "راست‌کلیک برای تعیین مختصات هدف، نوع بمب و بمب‌افکن",
+  "tooltip.loyaldestroyer.call_of_members": "نقشه تاکتیکی را باز کن، تا ۸ هدف را علامت بزن و نوع بمب و بمب‌افکن را انتخاب کن",
   "key.categories.loyaldestroyer": "بمب‌افکن‌های LoyalDestroyer",
   "key.loyaldestroyer.drop_bomb": "رها کردن بمب",
   "key.loyaldestroyer.carpet_bombing": "بمباران فرشی",
   "key.loyaldestroyer.bay_doors": "باز و بسته کردن محفظه بمب",
   "key.loyaldestroyer.landing_gear": "چرخ‌ها بالا / پایین",
   "key.loyaldestroyer.leave_aircraft": "پیاده شدن (روی زمین)",
-  "key.loyaldestroyer.radar_lock": "فعال‌سازی قفل راداری",
+  "key.loyaldestroyer.radar_lock": "فعال‌سازی رادار تاکتیکی و دوربین زمینی",
   "message.loyaldestroyer.too_big": "این بمب در محفظه جا نمی‌شود",
   "message.loyaldestroyer.empty": "محفظه بمب خالی است"
 }

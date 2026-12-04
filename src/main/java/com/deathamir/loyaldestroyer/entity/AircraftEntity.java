@@ -151,7 +151,7 @@ public class AircraftEntity extends Entity {
 
     public void setCallTarget(Vec3 target, BombType kind) {
         Vec3 direction = new Vec3(target.x - getX(), 0.0, target.z - getZ()).normalize();
-        Vec3 exit = target.add(direction.scale(280.0)).add(0.0, 72.0, 0.0F);
+        Vec3 exit = target.add(direction.scale(420.0)).add(0.0, 150.0, 0.0);
         entityData.set(MISSION_X, (float) target.x);
         entityData.set(MISSION_Y, (float) target.y);
         entityData.set(MISSION_Z, (float) target.z);
@@ -380,7 +380,8 @@ public class AircraftEntity extends Entity {
         Vec3 missionAim = callMission
                 ? (entityData.get(MISSION_DROPPED)
                     ? new Vec3(entityData.get(EXIT_X), entityData.get(EXIT_Y), entityData.get(EXIT_Z))
-                    : new Vec3(entityData.get(MISSION_X), entityData.get(MISSION_Y), entityData.get(MISSION_Z)))
+                    : new Vec3(entityData.get(MISSION_X), entityData.get(MISSION_Y), entityData.get(MISSION_Z))
+                        .subtract(new Vec3(1.0, 0.0, 1.0).normalize().scale(185.0)).add(0.0, 125.0, 0.0))
                 : Vec3.ZERO;
         Vec3 missionDelta = callMission ? missionAim.subtract(position()) : Vec3.ZERO;
         float missionYaw = callMission
@@ -402,6 +403,15 @@ public class AircraftEntity extends Entity {
 
         boolean canRotate = speed >= f.takeoffSpeed();
         float wantPitch = targetPitch;
+        if (callMission && !entityData.get(MISSION_DROPPED)) {
+            int aheadX = Mth.floor(getX() + Math.sin(Math.toRadians(getYRot())) * 42.0);
+            int aheadZ = Mth.floor(getZ() - Math.cos(Math.toRadians(getYRot())) * 42.0);
+            int terrain = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    aheadX, aheadZ);
+            if (terrain + 42 > getY()) {
+                wantPitch = -28.0F;
+            }
+        }
         if (grounded && !(canRotate && targetPitch < -6.0F)) {
             wantPitch = 0.0F;
         }
@@ -421,7 +431,7 @@ public class AircraftEntity extends Entity {
 
         if (callMission) {
             double missionDistance = position().distanceTo(missionAim);
-            if (!entityData.get(MISSION_DROPPED) && missionDistance < 82.0) {
+            if (!entityData.get(MISSION_DROPPED) && missionDistance < 34.0) {
                 pendingDrop = true;
             } else if (entityData.get(MISSION_DROPPED) && missionDistance < 34.0) {
                 entityData.set(CALL_MISSION, false);
@@ -442,7 +452,12 @@ public class AircraftEntity extends Entity {
         move(MoverType.SELF, move);
 
         if (horizontalCollision) {
-            if (grounded || speed < 0.5) {
+            if (callMission) {
+                speed *= 0.88;
+                setXRot(-28.0F);
+                setYRot(getYRot() + 12.0F);
+                entityData.set(THROTTLE, 1.0F);
+            } else if (grounded || speed < 0.5) {
                 speed *= 0.4;
             } else {
                 crash();

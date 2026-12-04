@@ -31,30 +31,37 @@ public final class ModNetwork {
                     var player = context.player();
                     if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)
                             || !player.getInventory().contains(new ItemStack(ModItems.CALL_OF_MEMBERS.get()))
-                            || player.getCooldowns().isOnCooldown(ModItems.CALL_OF_MEMBERS.get())) {
-                        return;
-                    }
-                    Vec3 target = new Vec3(payload.x(), payload.y(), payload.z());
-                    if (target.distanceTo(player.position()) > 4096.0
-                            || target.y < level.getMinBuildHeight() + 2
-                            || target.y > level.getMaxBuildHeight() - 8) {
-                        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                                "Airstrike coordinates are outside the allowed mission area."), true);
+                            || player.getCooldowns().isOnCooldown(ModItems.CALL_OF_MEMBERS.get())
+                            || payload.targets().isEmpty() || payload.targets().size() > 8) {
                         return;
                     }
                     AircraftType aircraftType = AircraftType.byOrdinal(payload.aircraftKind());
-                    AircraftEntity bomber = ModEntities.aircraft(aircraftType).get().create(level);
-                    if (bomber == null) {
-                        return;
+                    BombType bombType = BombType.byOrdinal(payload.bombKind());
+                    int dispatched = 0;
+                    for (Vec3 target : payload.targets()) {
+                        if (target.distanceTo(player.position()) > 4096.0
+                                || target.y < level.getMinBuildHeight() + 2
+                                || target.y > level.getMaxBuildHeight() - 8
+                                || !level.hasChunkAt(net.minecraft.core.BlockPos.containing(target))) {
+                            continue;
+                        }
+                        AircraftEntity bomber = ModEntities.aircraft(aircraftType).get().create(level);
+                        if (bomber == null) continue;
+                        Vec3 approach = new Vec3(1.0, 0.0, 1.0).normalize();
+                        Vec3 spawn = target.subtract(approach.scale(420.0)).add(0.0, 170.0, 0.0);
+                        bomber.setPos(spawn.x, spawn.y, spawn.z);
+                        bomber.setCallTarget(target, bombType);
+                        level.addFreshEntity(bomber);
+                        dispatched++;
                     }
-                    Vec3 approach = new Vec3(1.0, 0.0, 1.0).normalize();
-                    Vec3 spawn = target.subtract(approach.scale(240.0)).add(0.0, 105.0, 0.0);
-                    bomber.setPos(spawn.x, spawn.y, spawn.z);
-                    bomber.setCallTarget(target, BombType.byOrdinal(payload.bombKind()));
-                    level.addFreshEntity(bomber);
-                    player.getCooldowns().addCooldown(ModItems.CALL_OF_MEMBERS.get(), 600);
-                    player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                            "CALL OF MEMBERS: bomber dispatched."), true);
+                    if (dispatched > 0) {
+                        player.getCooldowns().addCooldown(ModItems.CALL_OF_MEMBERS.get(), 600);
+                        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                                "CALL OF MEMBERS: " + dispatched + " bomber(s) dispatched."), true);
+                    } else {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                                "No valid marked targets are loaded in this dimension."), true);
+                    }
                 }));
     }
 
