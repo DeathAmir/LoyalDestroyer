@@ -10,6 +10,7 @@ final class CloudGeo {
     static final int SMOKE = 0;
     static final int FIRE = 120;
     static final int SHOCK = 190;
+    static final int WATER = 225;
     static final int DUST = 255;
 
     private static final int FULL_LIGHT = 15728880;
