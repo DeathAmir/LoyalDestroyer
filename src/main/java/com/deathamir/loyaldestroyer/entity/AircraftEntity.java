@@ -52,6 +52,14 @@ public class AircraftEntity extends Entity {
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BOMB_COUNT =
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> RADAR_LOCKED =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Double> RADAR_X =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> RADAR_Y =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> RADAR_Z =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
 
     private final AircraftType type;
 
@@ -100,6 +108,10 @@ public class AircraftEntity extends Entity {
         builder.define(CARPET, false);
         builder.define(BOMB_KIND, 0);
         builder.define(BOMB_COUNT, 0);
+        builder.define(RADAR_LOCKED, false);
+        builder.define(RADAR_X, 0.0);
+        builder.define(RADAR_Y, 0.0);
+        builder.define(RADAR_Z, 0.0);
     }
 
     public float getThrottle() { return entityData.get(THROTTLE); }
@@ -109,6 +121,10 @@ public class AircraftEntity extends Entity {
     public boolean isCarpet() { return entityData.get(CARPET); }
     public BombType getBombKind() { return BombType.byOrdinal(entityData.get(BOMB_KIND)); }
     public int getBombCount() { return entityData.get(BOMB_COUNT); }
+    public boolean isRadarLocked() { return entityData.get(RADAR_LOCKED); }
+    public Vec3 getRadarTarget() {
+        return new Vec3(entityData.get(RADAR_X), entityData.get(RADAR_Y), entityData.get(RADAR_Z));
+    }
 
     /** The first passenger flies the aircraft. */
     public Player getControllingPilot() {
@@ -235,6 +251,12 @@ public class AircraftEntity extends Entity {
                     p.displayClientMessage(Component.translatable("message.loyaldestroyer.no_bailout"), true);
                 }
             }
+            case AircraftInputPayload.RADAR -> {
+                entityData.set(RADAR_LOCKED, !isRadarLocked());
+                if (isRadarLocked()) {
+                    updateRadarLock();
+                }
+            }
             default -> {
             }
         }
@@ -282,6 +304,9 @@ public class AircraftEntity extends Entity {
     private void serverTick() {
         AircraftSpec.Flight f = spec().flight;
         Player pilot = getControllingPilot();
+        if (pilot != null && isRadarLocked()) {
+            updateRadarLock();
+        }
         if (++inputAge > 10) {
             throttleInput = 0;
         }
@@ -426,9 +451,31 @@ public class AircraftEntity extends Entity {
         bomb.setYRot(getYRot());
         bomb.setXRot(getXRot());
         bomb.setDeltaMovement(lastMove.add(0.0, -0.05, 0.0));
+        if (isRadarLocked()) {
+            bomb.setGuidanceTarget(getRadarTarget());
+        }
         sl.addFreshEntity(bomb);
         entityData.set(BOMB_COUNT, count - 1);
         Sounds.play(level(), world.x, world.y, world.z, "block.piston.extend", 1.5F, 0.6F);
+    }
+
+    private void updateRadarLock() {
+        Player pilot = getControllingPilot();
+        if (pilot == null) {
+            entityData.set(RADAR_LOCKED, false);
+            return;
+        }
+        Vec3 start = pilot.getEyePosition();
+        Vec3 end = start.add(pilot.getLookAngle().scale(768.0));
+        net.minecraft.world.phys.BlockHitResult hit = level().clip(new net.minecraft.world.level.ClipContext(
+                start, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.ANY, pilot));
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            Vec3 target = hit.getLocation();
+            entityData.set(RADAR_X, target.x);
+            entityData.set(RADAR_Y, target.y);
+            entityData.set(RADAR_Z, target.z);
+        }
     }
 
     /** Model-space point (metres, origin at ground contact) to world position. */
