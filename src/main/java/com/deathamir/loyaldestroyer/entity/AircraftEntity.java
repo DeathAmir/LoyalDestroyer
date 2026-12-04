@@ -106,6 +106,10 @@ public class AircraftEntity extends Entity {
     private boolean pendingDrop;
     private int carpetTimer;
     private int missionDropCooldown;
+    private ChunkPos missionTicketChunk;
+    private BlockPos missionTicketKey;
+    private ChunkPos nextMissionTicketChunk;
+    private BlockPos nextMissionTicketKey;
     private int closeTimer;
     private float serverDoor;
     private Vec3 lastMove = Vec3.ZERO;
@@ -163,8 +167,9 @@ public class AircraftEntity extends Entity {
     public void setCallTarget(Vec3 target, BombType kind) {
         Vec3 direction = new Vec3(target.x - getX(), 0.0, target.z - getZ()).normalize();
         if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0.0, 0.0, 1.0);
-        Vec3 drop = target.subtract(direction.scale(24.0)).add(0.0, 58.0, 0.0);
-        Vec3 exit = target.add(direction.scale(110.0)).add(0.0, 75.0, 0.0);
+        double missionAltitude = kind.hasParachute() ? 420.0 : 58.0;
+        Vec3 drop = target.add(0.0, missionAltitude, 0.0);
+        Vec3 exit = target.add(direction.scale(110.0)).add(0.0, missionAltitude + 24.0, 0.0);
         entityData.set(DROP_X, (float) drop.x);
         entityData.set(DROP_Y, (float) drop.y);
         entityData.set(DROP_Z, (float) drop.z);
@@ -181,7 +186,55 @@ public class AircraftEntity extends Entity {
         entityData.set(CALL_MISSION, true);
         entityData.set(MISSION_DROPPED, false);
         entityData.set(THROTTLE, 1.0F);
+        if (level() instanceof ServerLevel server) {
+            missionTicketChunk = new ChunkPos(blockPosition());
+            missionTicketKey = missionTicketKey(server, missionTicketChunk);
+            server.getChunkSource().addRegionTicket(TicketType.PORTAL, missionTicketChunk, 3, missionTicketKey, true);
+        }
     }
+
+    private static BlockPos missionTicketKey(ServerLevel level, ChunkPos chunk) {
+        return new BlockPos(chunk.getMinBlockX(), level.getMinBuildHeight(), chunk.getMinBlockZ());
+    }
+
+    private void updateMissionChunkTickets(ServerLevel level, Vec3 direction) {
+        if (missionTicketChunk == null) {
+            missionTicketChunk = new ChunkPos(blockPosition());
+            missionTicketKey = missionTicketKey(level, missionTicketChunk);
+            level.getChunkSource().addRegionTicket(TicketType.PORTAL, missionTicketChunk, 3, missionTicketKey, true);
+        }
+        if (tickCount % 100 == 0) {
+            level.getChunkSource().addRegionTicket(TicketType.PORTAL, missionTicketChunk, 3, missionTicketKey, true);
+        }
+        BlockPos ahead = BlockPos.containing(position().add(direction.scale(64.0)));
+        ChunkPos desired = new ChunkPos(ahead);
+        if (!desired.equals(missionTicketChunk) && !desired.equals(nextMissionTicketChunk)) {
+            nextMissionTicketChunk = desired;
+            nextMissionTicketKey = missionTicketKey(level, desired);
+            level.getChunkSource().addRegionTicket(TicketType.PORTAL, nextMissionTicketChunk, 3, nextMissionTicketKey, true);
+        }
+        if (nextMissionTicketChunk != null && level.getChunkSource().hasChunk(nextMissionTicketChunk.x, nextMissionTicketChunk.z)) {
+            level.getChunkSource().removeRegionTicket(TicketType.PORTAL, missionTicketChunk, 3, missionTicketKey, true);
+            missionTicketChunk = nextMissionTicketChunk;
+            missionTicketKey = nextMissionTicketKey;
+            nextMissionTicketChunk = null;
+            nextMissionTicketKey = null;
+        }
+    }
+
+    public void releaseMissionChunkTickets(ServerLevel level) {
+        if (missionTicketChunk != null) {
+            level.getChunkSource().removeRegionTicket(TicketType.PORTAL, missionTicketChunk, 3, missionTicketKey, true);
+            missionTicketChunk = null;
+            missionTicketKey = null;
+        }
+        if (nextMissionTicketChunk != null) {
+            level.getChunkSource().removeRegionTicket(TicketType.PORTAL, nextMissionTicketChunk, 3, nextMissionTicketKey, true);
+            nextMissionTicketChunk = null;
+            nextMissionTicketKey = null;
+        }
+    }
+
     public boolean isRadarLocked() { return entityData.get(RADAR_LOCKED); }
     public boolean hasRadarTarget() { return entityData.get(RADAR_TARGET_FOUND); }
     public Vec3 getRadarTarget() {
@@ -279,6 +332,7 @@ public class AircraftEntity extends Entity {
             if (getBombCount() > 0) {
                 spawnAtLocation(new ItemStack(ModItems.itemFor(getBombKind()), getBombCount()));
             }
+            if (level() instanceof ServerLevel server) releaseMissionChunkTickets(server);
             if (level() instanceof ServerLevel server) releaseMissionChunkTickets(server);
             discard();
             return true;
@@ -411,9 +465,15 @@ public class AircraftEntity extends Entity {
         float missionPitch = callMission
                 ? (float) (-Mth.atan2(missionDelta.y, Math.max(1.0E-3, missionDelta.horizontalDistance()))
                     * 57.29577951308232) : 0.0F;
-        float targetYaw = pilot != null ? pilot.getYRot() : missionYaw;
+        if (callMission && !entityData.get(MISSION_DROPPED) && !pendingDrop) {
+            double releaseRadius = getBombKind().hasParachute() ? 12.0 : 160.0;
+            if (missionDelta.horizontalDistance() <= releaseRadius && Math.abs(missionDelta.y) <= 120.0) {
+                pendingDrop = true;
+            }
+        }
+        float targetYaw = pilot != null ? pilot.getYRot() : callMission ? (pendingDrop ? getYRot() : missionYaw) : getYRot();
         float targetPitch = pilot != null ? Mth.clamp(pilot.getXRot(), -35.0F, 35.0F)
-                : callMission ? Mth.clamp(missionPitch, -28.0F, 22.0F) : 0.0F;
+                : callMission ? (pendingDrop ? getXRot() : Mth.clamp(missionPitch, -28.0F, 22.0F)) : 0.0F;
         float speedFrac = (float) Mth.clamp(speed / f.takeoffSpeed(), 0.0, 1.6);
         float yawRate = grounded ? 1.4F * Math.min(1.0F, speedFrac) : 1.6F + 1.2F * speedFrac;
         float yawError = Mth.wrapDegrees(targetYaw - getYRot());
@@ -456,15 +516,11 @@ public class AircraftEntity extends Entity {
         float curRoll = entityData.get(ROLL);
         entityData.set(ROLL, curRoll + (rollTarget - curRoll) * 0.075F);
 
-        if (callMission) {
-            double missionDistance = position().distanceTo(missionAim);
-            if (!entityData.get(MISSION_DROPPED) && missionDistance < 72.0) {
-                pendingDrop = true;
-            } else if (entityData.get(MISSION_DROPPED) && missionDistance < 34.0) {
-                entityData.set(CALL_MISSION, false);
-                discard();
-                return;
-            }
+        if (callMission && entityData.get(MISSION_DROPPED) && missionDelta.horizontalDistance() < 34.0) {
+            entityData.set(CALL_MISSION, false);
+            if (level() instanceof ServerLevel server) releaseMissionChunkTickets(server);
+            discard();
+            return;
         }
         Vec3 dir = Vec3.directionFromRotation(getXRot(), getYRot());
         double vy = dir.y * speed;
@@ -475,6 +531,7 @@ public class AircraftEntity extends Entity {
         } else if (throttle < 0.05F) {
             vy -= 0.02;
         }
+        if (callMission && level() instanceof ServerLevel server) updateMissionChunkTickets(server, dir);
         Vec3 move = new Vec3(dir.x * speed, vy, dir.z * speed);
         move(MoverType.SELF, move);
 
@@ -482,7 +539,6 @@ public class AircraftEntity extends Entity {
             if (callMission) {
                 speed *= 0.88;
                 setXRot(-28.0F);
-                setYRot(getYRot() + 12.0F);
                 entityData.set(THROTTLE, 1.0F);
             } else if (grounded || speed < 0.5) {
                 speed *= 0.4;
@@ -520,6 +576,7 @@ public class AircraftEntity extends Entity {
     }
 
     private void crash() {
+        if (level() instanceof ServerLevel server) releaseMissionChunkTickets(server);
         level().explode(this, getX(), getY() + 2.0, getZ(), 5.0F, Level.ExplosionInteraction.NONE);
         for (Entity p : getPassengers()) {
             p.stopRiding();
@@ -563,6 +620,10 @@ public class AircraftEntity extends Entity {
         BombType kind = getBombKind();
         List<BayLayout.Slot> slots = BayLayout.slots(spec().bay, kind);
         if (slots.isEmpty()) {
+            if (entityData.get(CALL_MISSION)) {
+                entityData.set(MISSION_DROPPED, true);
+                pendingDrop = false;
+            }
             return;
         }
         BayLayout.Slot slot = slots.get(Math.min(count, slots.size()) - 1);
@@ -575,14 +636,16 @@ public class AircraftEntity extends Entity {
         bomb.setPos(world.x, world.y, world.z);
         bomb.setYRot(getYRot());
         bomb.setXRot(getXRot());
-        bomb.setDeltaMovement(lastMove.add(0.0, -0.05, 0.0));
-        if (isRadarLocked() && hasRadarTarget()) {
-            bomb.setGuidanceTarget(getRadarTarget());
-        } else if (entityData.get(CALL_MISSION)) {
-            bomb.setGuidanceTarget(new Vec3(entityData.get(MISSION_X), entityData.get(MISSION_Y),
-                    entityData.get(MISSION_Z)));
+        bomb.setDeltaMovement(kind.hasParachute() ? new Vec3(0.0, -0.15, 0.0) : lastMove.add(0.0, -0.05, 0.0));
+        if (!kind.hasParachute()) {
+            if (isRadarLocked() && hasRadarTarget()) {
+                bomb.setGuidanceTarget(getRadarTarget());
+            } else if (entityData.get(CALL_MISSION)) {
+                bomb.setGuidanceTarget(new Vec3(entityData.get(MISSION_X), entityData.get(MISSION_Y),
+                        entityData.get(MISSION_Z)));
+            }
         }
-        sl.addFreshEntity(bomb);
+        if (!sl.addFreshEntity(bomb)) return;
         entityData.set(BOMB_COUNT, count - 1);
         if (entityData.get(CALL_MISSION) && count - 1 <= 0) {
             entityData.set(MISSION_DROPPED, true);
