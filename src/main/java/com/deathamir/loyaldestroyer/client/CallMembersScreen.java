@@ -23,6 +23,7 @@ public final class CallMembersScreen extends Screen {
     private int mapTop;
     private int mapWidth;
     private int mapHeight;
+    private final int[][] terrainColors = new int[48][36];
     private static final double MAP_RANGE = 512.0;
 
     public CallMembersScreen() {
@@ -39,6 +40,24 @@ public final class CallMembersScreen extends Screen {
         mapTop = top + 54;
         mapWidth = Math.min(390, panelWidth - 250);
         mapHeight = panelHeight - 116;
+        if (minecraft.level != null && minecraft.player != null) {
+            for (int gx = 0; gx < 48; gx++) {
+                for (int gz = 0; gz < 36; gz++) {
+                    double wx = minecraft.player.getX() + ((gx + 0.5) / 48.0 - 0.5) * MAP_RANGE;
+                    double wz = minecraft.player.getZ() + ((gz + 0.5) / 36.0 - 0.5) * MAP_RANGE;
+                    int bx = net.minecraft.util.Mth.floor(wx);
+                    int bz = net.minecraft.util.Mth.floor(wz);
+                    int by = minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+                    BlockPos ground = new BlockPos(bx, Math.max(minecraft.level.getMinBuildHeight(), by - 1), bz);
+                    int color = minecraft.level.getBlockState(ground).getMapColor(minecraft.level, ground).col;
+                    int shade = by % 7 == 0 ? 1 : 0;
+                    int red = Math.min(255, ((color >> 16) & 255) + shade * 8);
+                    int green = Math.min(255, ((color >> 8) & 255) + shade * 8);
+                    int blue = Math.min(255, (color & 255) + shade * 8);
+                    terrainColors[gx][gz] = 0xFF000000 | red << 16 | green << 8 | blue;
+                }
+            }
+        }
         int right = mapLeft + mapWidth + 16;
         addRenderableWidget(Button.builder(Component.literal("PAYLOAD: " + BombType.values()[bombIndex].id().toUpperCase()),
                 b -> { bombIndex = (bombIndex + 1) % BombType.values().length; b.setMessage(Component.literal(
@@ -102,6 +121,15 @@ public final class CallMembersScreen extends Screen {
         gui.drawString(font, "TACTICAL TOP-DOWN MAP  /  CLICK TO MARK  /  MAX 8 TARGETS",
                 left + 18, top + 32, 0xFF8DAEBC, false);
         gui.fill(mapLeft, mapTop, mapLeft + mapWidth, mapTop + mapHeight, 0xFF102B31);
+        for (int gx = 0; gx < 48; gx++) {
+            for (int gz = 0; gz < 36; gz++) {
+                int x0 = mapLeft + gx * mapWidth / 48;
+                int x1 = mapLeft + (gx + 1) * mapWidth / 48 + 1;
+                int y0 = mapTop + gz * mapHeight / 36;
+                int y1 = mapTop + (gz + 1) * mapHeight / 36 + 1;
+                gui.fill(x0, y0, x1, y1, terrainColors[gx][gz]);
+            }
+        }
         for (int i = 0; i <= 8; i++) {
             int gx = mapLeft + i * mapWidth / 8;
             int gz = mapTop + i * mapHeight / 8;
