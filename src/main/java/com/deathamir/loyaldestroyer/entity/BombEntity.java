@@ -143,7 +143,7 @@ public class BombEntity extends Entity {
             return;
         }
         setPos(to.x, to.y, to.z);
-        if (kind.nuclear() && age > ARM_TICKS) {
+        if (kind.nuclear() && age > ARM_TICKS && !entityData.get(GUIDED)) {
             BlockPos bp = blockPosition();
             int ground = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bp.getX(), bp.getZ());
             boolean waterSurface = !sl.getFluidState(new BlockPos(bp.getX(), ground - 1, bp.getZ())).isEmpty();
