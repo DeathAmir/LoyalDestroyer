@@ -1,23 +1,21 @@
 package com.deathamir.loyaldestroyer.event;
 
 import com.deathamir.loyaldestroyer.LoyalDestroyer;
-import com.deathamir.loyaldestroyer.client.TargetStrikeScreen;
 import com.deathamir.loyaldestroyer.core.AircraftType;
 import com.deathamir.loyaldestroyer.core.BombType;
 import com.deathamir.loyaldestroyer.item.TargetItem;
 import com.deathamir.loyaldestroyer.network.ModNetwork;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.TicketType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.loading.FMLEnvironment;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 import java.util.UUID;
@@ -30,21 +28,6 @@ public final class TargetEvents {
     private static final String BOMB_KIND = "LoyalDestroyerStrikeBomb";
     private static final String AIRCRAFT_KIND = "LoyalDestroyerStrikeAircraft";
     private static final String OWNER = "LoyalDestroyerStrikeOwner";
-
-    @SubscribeEvent
-    public static void onTargetInteract(PlayerInteractEvent.EntityInteract event) {
-        if (!(event.getTarget() instanceof ArmorStand stand)
-                || stand.getCustomName() == null
-                || !TargetItem.MARKER_NAME.equals(stand.getCustomName().getString())
-                || !event.getEntity().isShiftKeyDown()) {
-            return;
-        }
-        event.setCanceled(true);
-        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-        if (event.getLevel().isClientSide && FMLEnvironment.dist == Dist.CLIENT) {
-            Minecraft.getInstance().setScreen(new TargetStrikeScreen(stand.getId(), stand.blockPosition()));
-        }
-    }
 
     @SubscribeEvent
     public static void onEntityTick(EntityTickEvent.Post event) {
@@ -64,6 +47,8 @@ public final class TargetEvents {
             return;
         }
         data.putBoolean(SCHEDULED, false);
+        BlockPos ticketKey = stand.blockPosition();
+        level.getChunkSource().removeRegionTicket(TicketType.PORTAL, new ChunkPos(ticketKey), 3, ticketKey, true);
         BombType bomb = BombType.byOrdinal(data.getInt(BOMB_KIND));
         AircraftType aircraft = AircraftType.byOrdinal(data.getInt(AIRCRAFT_KIND));
         String ownerName = data.getString(OWNER);
@@ -83,6 +68,8 @@ public final class TargetEvents {
         data.putString(OWNER, player.getUUID().toString());
         data.putLong(EXECUTE_AT, level.getGameTime() + delay * 20L);
         data.putBoolean(SCHEDULED, true);
+        BlockPos ticketKey = stand.blockPosition();
+        level.getChunkSource().addRegionTicket(TicketType.PORTAL, new ChunkPos(ticketKey), 3, ticketKey, true);
         player.displayClientMessage(Component.literal("TARGET // COUNTDOWN STARTED: " + delay + "s"), true);
         return true;
     }
