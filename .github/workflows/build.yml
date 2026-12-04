@@ -20,6 +20,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install asset-tool dependencies
+        run: pip install numpy pillow pytest
+
+      - name: Asset tests (real-world model dimensions, gear/doors, textures)
+        run: python -m pytest tests -q
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -30,8 +41,16 @@ jobs:
       - name: Grant Gradle permission
         run: chmod +x gradlew
 
-      - name: Build mod
+      - name: Build mod and run unit tests
         run: ./gradlew --no-daemon --no-configuration-cache --stacktrace clean build
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-report
+          path: build/reports/tests
+          if-no-files-found: ignore
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4

@@ -1,47 +1,86 @@
 package com.deathamir.loyaldestroyer.client;
 
 import com.deathamir.loyaldestroyer.LoyalDestroyer;
-import com.deathamir.loyaldestroyer.client.model.AtomicBombModel;
-import com.deathamir.loyaldestroyer.client.model.BomberModel;
-import com.deathamir.loyaldestroyer.client.renderer.AtomicBombRenderer;
-import com.deathamir.loyaldestroyer.client.renderer.BomberRenderer;
 import com.deathamir.loyaldestroyer.registry.ModEntities;
+import com.deathamir.loyaldestroyer.registry.ModItems;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = LoyalDestroyer.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class LoyalDestroyerClient {
-    public static final ModelLayerLocation BOMBER_LAYER =
-            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(LoyalDestroyer.MOD_ID, "bomber"), "main");
-    public static final ModelLayerLocation BOMB_LAYER =
-            new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(LoyalDestroyer.MOD_ID, "atomic_bomb"), "main");
-    public static final KeyMapping DROP_BOMB = new KeyMapping(
-            "key.loyaldestroyer.drop_bomb", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G,
-            "key.categories.loyaldestroyer");
+    private static final String CATEGORY = "key.categories.loyaldestroyer";
+    public static final KeyMapping DROP = key("drop_bomb", GLFW.GLFW_KEY_G);
+    public static final KeyMapping CARPET = key("carpet_bombing", GLFW.GLFW_KEY_H);
+    public static final KeyMapping BAY = key("bay_doors", GLFW.GLFW_KEY_B);
+    public static final KeyMapping GEAR = key("landing_gear", GLFW.GLFW_KEY_R);
+    public static final KeyMapping DISMOUNT = key("leave_aircraft", GLFW.GLFW_KEY_X);
 
-    @SubscribeEvent
-    public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
-        event.register(DROP_BOMB);
+    private static KeyMapping key(String name, int code) {
+        return new KeyMapping("key.loyaldestroyer." + name, InputConstants.Type.KEYSYM, code, CATEGORY);
     }
 
     @SubscribeEvent
-    public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(BOMBER_LAYER, BomberModel::createBodyLayer);
-        event.registerLayerDefinition(BOMB_LAYER, AtomicBombModel::createBodyLayer);
+    public static void registerKeys(RegisterKeyMappingsEvent event) {
+        event.register(DROP);
+        event.register(CARPET);
+        event.register(BAY);
+        event.register(GEAR);
+        event.register(DISMOUNT);
     }
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.BOMBER.get(), BomberRenderer::new);
-        event.registerEntityRenderer(ModEntities.ATOMIC_BOMB.get(), AtomicBombRenderer::new);
+        event.registerEntityRenderer(ModEntities.B29.get(), AircraftRenderer::new);
+        event.registerEntityRenderer(ModEntities.B52H.get(), AircraftRenderer::new);
+        event.registerEntityRenderer(ModEntities.BOMB.get(), BombRenderer::new);
+        event.registerEntityRenderer(ModEntities.BLAST.get(), BlastRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void registerReload(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) manager -> ObjModels.clear());
+    }
+
+    @SubscribeEvent
+    public static void registerItems(RegisterClientExtensionsEvent event) {
+        IClientItemExtensions ext = new IClientItemExtensions() {
+            private LoyalItemRenderer renderer;
+
+            @Override
+            public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) {
+                    renderer = new LoyalItemRenderer();
+                }
+                return renderer;
+            }
+        };
+        event.registerItem(ext, ModItems.B29.get(), ModItems.B52H.get(), ModItems.LITTLE_BOY.get(),
+                ModItems.FAT_MAN.get(), ModItems.TSAR_BOMBA.get(), ModItems.GBU_57_MOP.get());
+    }
+
+    @SubscribeEvent
+    public static void registerOverlays(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(LoyalDestroyer.MOD_ID, "blast_flash"),
+                (gui, delta) -> {
+                    double f = BlastClientEffects.flash(delta.getGameTimeDeltaPartialTick(true));
+                    if (f > 0.01) {
+                        int a = (int) (Math.min(1.0, f) * 255.0);
+                        gui.fill(0, 0, gui.guiWidth(), gui.guiHeight(), (a << 24) | 0xFFF2D6);
+                    }
+                });
     }
 
     private LoyalDestroyerClient() {

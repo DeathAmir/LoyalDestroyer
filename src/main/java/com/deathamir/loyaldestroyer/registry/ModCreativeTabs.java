@@ -15,11 +15,12 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAIN =
             CREATIVE_TABS.register("main", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.loyaldestroyer"))
-                    .icon(() -> new ItemStack(ModItems.BOMBER.get()))
-                    .displayItems((parameters, output) -> {
-                        output.accept(ModItems.BOMBER.get());
-                        output.accept(ModItems.FAT_MAN.get());
+                    .icon(() -> new ItemStack(ModItems.B29.get()))
+                    .displayItems((params, output) -> {
+                        output.accept(ModItems.B29.get());
+                        output.accept(ModItems.B52H.get());
                         output.accept(ModItems.LITTLE_BOY.get());
+                        output.accept(ModItems.FAT_MAN.get());
                         output.accept(ModItems.TSAR_BOMBA.get());
                         output.accept(ModItems.GBU_57_MOP.get());
                     })

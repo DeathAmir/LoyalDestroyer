@@ -1,0 +1,285 @@
+{
+ "id": "b29",
+ "name": "Boeing B-29 Superfortress \"Enola Gay\"",
+ "length": 30.18,
+ "wingspan": 43.05,
+ "height": 8.46,
+ "pivot_y": 3.45,
+ "hitbox": [
+  7.0,
+  4.7
+ ],
+ "camera_distance": 38.0,
+ "seats": [
+  [
+   0.5,
+   4.07,
+   7.6
+  ],
+  [
+   -0.5,
+   4.07,
+   7.6
+  ]
+ ],
+ "bay": {
+  "z0": -6.2,
+  "z1": 2.2,
+  "width": 2.4,
+  "bottom_y": 1.9900000000000002,
+  "depth": 2.4,
+  "gap": 0.2,
+  "max_layers": 2
+ },
+ "flight": {
+  "max_speed": 2.05,
+  "takeoff_speed": 0.9,
+  "stall_speed": 0.68,
+  "accel": 0.012
+ },
+ "hide_in_first_person": [
+  "fuselage"
+ ],
+ "parts": {
+  "door_l": {
+   "type": "door",
+   "pivot": [
+    1.2,
+    2.5500000000000003,
+    0.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "angle": -80.0
+  },
+  "door_r": {
+   "type": "door",
+   "pivot": [
+    -1.2,
+    2.5500000000000003,
+    0.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "angle": 80.0
+  },
+  "prop_l0": {
+   "type": "prop",
+   "pivot": [
+    6.4,
+    3.034,
+    4.436
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "dir": 1.0
+  },
+  "gear_main_l": {
+   "type": "gear",
+   "pivot": [
+    6.4,
+    2.6839999999999997,
+    1.136
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "angle": 90.0
+  },
+  "wheel_main_l0": {
+   "type": "wheel",
+   "parent": "gear_main_l",
+   "pivot": [
+    6.08,
+    0.725,
+    1.136
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "wheel_main_l1": {
+   "type": "wheel",
+   "parent": "gear_main_l",
+   "pivot": [
+    6.720000000000001,
+    0.725,
+    1.136
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "prop_l1": {
+   "type": "prop",
+   "pivot": [
+    12.4,
+    3.3040000000000003,
+    4.016
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "dir": -1.0
+  },
+  "prop_r0": {
+   "type": "prop",
+   "pivot": [
+    -6.4,
+    3.034,
+    4.436
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "dir": -1.0
+  },
+  "gear_main_r": {
+   "type": "gear",
+   "pivot": [
+    -6.4,
+    2.6839999999999997,
+    1.136
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "angle": 90.0
+  },
+  "wheel_main_r0": {
+   "type": "wheel",
+   "parent": "gear_main_r",
+   "pivot": [
+    -6.720000000000001,
+    0.725,
+    1.136
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "wheel_main_r1": {
+   "type": "wheel",
+   "parent": "gear_main_r",
+   "pivot": [
+    -6.08,
+    0.725,
+    1.136
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "prop_r1": {
+   "type": "prop",
+   "pivot": [
+    -12.4,
+    3.3040000000000003,
+    4.016
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "dir": 1.0
+  },
+  "gear_nose": {
+   "type": "gear",
+   "pivot": [
+    0.0,
+    2.2,
+    9.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "angle": 90.0
+  },
+  "wheel_nose0": {
+   "type": "wheel",
+   "parent": "gear_nose",
+   "pivot": [
+    -0.28,
+    0.5,
+    9.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "wheel_nose1": {
+   "type": "wheel",
+   "parent": "gear_nose",
+   "pivot": [
+    0.28,
+    0.5,
+    9.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "cockpit_interior": {
+   "type": "static",
+   "fpv_only": true
+  },
+  "nose_glass": {
+   "type": "static",
+   "glass": true
+  },
+  "canopy_glass": {
+   "type": "static",
+   "glass": true
+  },
+  "fuselage": {
+   "type": "static"
+  },
+  "wings": {
+   "type": "static"
+  },
+  "tail": {
+   "type": "static"
+  },
+  "nacelles": {
+   "type": "static"
+  },
+  "turrets": {
+   "type": "static"
+  },
+  "bay_interior": {
+   "type": "static"
+  }
+ }
+}

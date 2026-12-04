@@ -7,7 +7,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="DeathAmir"
-description='''A fictional Minecraft bomber aircraft, impact detonation and cinematic mushroom-cloud effect.'''
+description='''Fly the B-29 "Enola Gay" and the B-52H, carpet-bomb with Little Boy, Fat Man, Tsar Bomba and the GBU-57 MOP bunker buster. Procedural 3D models, OpenGL shader mushroom clouds and real blast physics.'''
 
 [[dependencies.${mod_id}]]
 modId="neoforge"
