@@ -54,6 +54,8 @@ public class AircraftEntity extends Entity {
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> RADAR_LOCKED =
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> RADAR_TARGET_FOUND =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> RADAR_X =
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> RADAR_Y =
@@ -125,6 +127,7 @@ public class AircraftEntity extends Entity {
         builder.define(BOMB_KIND, 0);
         builder.define(BOMB_COUNT, 0);
         builder.define(RADAR_LOCKED, false);
+        builder.define(RADAR_TARGET_FOUND, false);
         builder.define(RADAR_X, 0.0F);
         builder.define(RADAR_Y, 0.0F);
         builder.define(RADAR_Z, 0.0F);
@@ -164,6 +167,7 @@ public class AircraftEntity extends Entity {
         entityData.set(THROTTLE, 1.0F);
     }
     public boolean isRadarLocked() { return entityData.get(RADAR_LOCKED); }
+    public boolean hasRadarTarget() { return entityData.get(RADAR_TARGET_FOUND); }
     public Vec3 getRadarTarget() {
         return new Vec3(entityData.get(RADAR_X), entityData.get(RADAR_Y), entityData.get(RADAR_Z));
     }
@@ -297,6 +301,8 @@ public class AircraftEntity extends Entity {
                 entityData.set(RADAR_LOCKED, !isRadarLocked());
                 if (isRadarLocked()) {
                     updateRadarLock();
+                } else {
+                    entityData.set(RADAR_TARGET_FOUND, false);
                 }
             }
             default -> {
@@ -527,7 +533,7 @@ public class AircraftEntity extends Entity {
         bomb.setYRot(getYRot());
         bomb.setXRot(getXRot());
         bomb.setDeltaMovement(lastMove.add(0.0, -0.05, 0.0));
-        if (isRadarLocked()) {
+        if (isRadarLocked() && hasRadarTarget()) {
             bomb.setGuidanceTarget(getRadarTarget());
         } else if (entityData.get(CALL_MISSION)) {
             bomb.setGuidanceTarget(new Vec3(entityData.get(MISSION_X), entityData.get(MISSION_Y),
@@ -557,6 +563,9 @@ public class AircraftEntity extends Entity {
             entityData.set(RADAR_X, (float) target.x);
             entityData.set(RADAR_Y, (float) target.y);
             entityData.set(RADAR_Z, (float) target.z);
+            entityData.set(RADAR_TARGET_FOUND, true);
+        } else {
+            entityData.set(RADAR_TARGET_FOUND, false);
         }
     }
 
