@@ -32,6 +32,14 @@ public class BombEntity extends Entity {
             SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> CHUTE =
             SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> GUIDED =
+            SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Double> TARGET_X =
+            SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> TARGET_Y =
+            SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> TARGET_Z =
+            SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.DOUBLE);
 
     private static final double GRAVITY = 0.05;
     private static final double MAX_SPEED = 6.0;
@@ -62,10 +70,21 @@ public class BombEntity extends Entity {
         return entityData.get(CHUTE);
     }
 
+    public void setGuidanceTarget(Vec3 target) {
+        entityData.set(TARGET_X, target.x);
+        entityData.set(TARGET_Y, target.y);
+        entityData.set(TARGET_Z, target.z);
+        entityData.set(GUIDED, true);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(KIND, 0);
         builder.define(CHUTE, false);
+        builder.define(GUIDED, false);
+        builder.define(TARGET_X, 0.0);
+        builder.define(TARGET_Y, 0.0);
+        builder.define(TARGET_Z, 0.0);
     }
 
     @Override
@@ -98,6 +117,15 @@ public class BombEntity extends Entity {
             v = v.add(0.0, -GRAVITY, 0.0).scale(0.997);
             if (v.length() > MAX_SPEED) {
                 v = v.scale(MAX_SPEED / v.length());
+            }
+        }
+        if (entityData.get(GUIDED)) {
+            Vec3 target = new Vec3(entityData.get(TARGET_X), entityData.get(TARGET_Y), entityData.get(TARGET_Z));
+            Vec3 toTarget = target.subtract(position());
+            if (toTarget.lengthSqr() > 1.0) {
+                double guidedSpeed = Math.max(2.4, Math.min(MAX_SPEED, v.length()));
+                Vec3 desired = toTarget.normalize().scale(guidedSpeed);
+                v = v.lerp(desired, 0.22);
             }
         }
         setDeltaMovement(v);
