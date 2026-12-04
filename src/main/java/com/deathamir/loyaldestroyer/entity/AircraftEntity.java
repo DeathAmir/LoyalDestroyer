@@ -147,8 +147,8 @@ public class AircraftEntity extends Entity {
     public int getBombCount() { return entityData.get(BOMB_COUNT); }
 
     public void setCallTarget(Vec3 target, BombType kind) {
-        Vec3 direction = target.subtract(position()).normalize();
-        Vec3 exit = target.add(direction.scale(280.0));
+        Vec3 direction = new Vec3(target.x - getX(), 0.0, target.z - getZ()).normalize();
+        Vec3 exit = target.add(direction.scale(280.0)).add(0.0, 72.0, 0.0);
         entityData.set(MISSION_X, target.x);
         entityData.set(MISSION_Y, target.y);
         entityData.set(MISSION_Z, target.z);
@@ -449,6 +449,15 @@ public class AircraftEntity extends Entity {
         }
         entityData.set(SPEED, (float) speed);
         lastMove = new Vec3(dir.x * speed, Math.max(vy, -1.0), dir.z * speed);
+        if (callMission && level() instanceof net.minecraft.server.level.ServerLevel server && tickCount % 2 == 0) {
+            Vec3 trail = position().subtract(dir.scale(18.0));
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
+                    trail.x, trail.y + 1.0, trail.z, 3, 1.2, 0.8, 1.2, 0.015);
+            if (tickCount % 8 == 0) {
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        trail.x, trail.y + 2.0, trail.z, 2, 0.8, 0.5, 0.8, 0.01);
+            }
+        }
         if (onGround() && !isGearDown()) {
             entityData.set(GEAR_DOWN, true);
         }
@@ -520,6 +529,9 @@ public class AircraftEntity extends Entity {
         bomb.setDeltaMovement(lastMove.add(0.0, -0.05, 0.0));
         if (isRadarLocked()) {
             bomb.setGuidanceTarget(getRadarTarget());
+        } else if (entityData.get(CALL_MISSION)) {
+            bomb.setGuidanceTarget(new Vec3(entityData.get(MISSION_X), entityData.get(MISSION_Y),
+                    entityData.get(MISSION_Z)));
         }
         sl.addFreshEntity(bomb);
         entityData.set(BOMB_COUNT, count - 1);
