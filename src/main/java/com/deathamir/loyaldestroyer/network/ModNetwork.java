@@ -30,7 +30,8 @@ public final class ModNetwork {
                 context.enqueueWork(() -> {
                     var player = context.player();
                     if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)
-                            || !player.getInventory().contains(new ItemStack(ModItems.CALL_OF_MEMBERS.get()))) {
+                            || !player.getInventory().contains(new ItemStack(ModItems.CALL_OF_MEMBERS.get()))
+                            || player.getCooldowns().isOnCooldown(ModItems.CALL_OF_MEMBERS.get())) {
                         return;
                     }
                     Vec3 target = new Vec3(payload.x(), payload.y(), payload.z());
@@ -51,6 +52,7 @@ public final class ModNetwork {
                     bomber.setPos(spawn.x, spawn.y, spawn.z);
                     bomber.setCallTarget(target, BombType.byOrdinal(payload.bombKind()));
                     level.addFreshEntity(bomber);
+                    player.getCooldowns().addCooldown(ModItems.CALL_OF_MEMBERS.get(), 600);
                     player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                             "CALL OF MEMBERS: bomber dispatched."), true);
                 }));
