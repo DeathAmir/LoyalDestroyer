@@ -34,12 +34,12 @@ public class BombEntity extends Entity {
             SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> GUIDED =
             SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Double> TARGET_X =
-            SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> TARGET_Y =
-            SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> TARGET_Z =
-            SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Float> TARGET_X =
+            SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> TARGET_Y =
+            SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> TARGET_Z =
+            SynchedEntityData.defineId(BombEntity.class, EntityDataSerializers.FLOAT);
 
     private static final double GRAVITY = 0.05;
     private static final double MAX_SPEED = 6.0;
@@ -71,9 +71,9 @@ public class BombEntity extends Entity {
     }
 
     public void setGuidanceTarget(Vec3 target) {
-        entityData.set(TARGET_X, target.x);
-        entityData.set(TARGET_Y, target.y);
-        entityData.set(TARGET_Z, target.z);
+        entityData.set(TARGET_X, (float) target.x);
+        entityData.set(TARGET_Y, (float) target.y);
+        entityData.set(TARGET_Z, (float) target.z);
         entityData.set(GUIDED, true);
     }
 
@@ -82,9 +82,9 @@ public class BombEntity extends Entity {
         builder.define(KIND, 0);
         builder.define(CHUTE, false);
         builder.define(GUIDED, false);
-        builder.define(TARGET_X, 0.0);
-        builder.define(TARGET_Y, 0.0);
-        builder.define(TARGET_Z, 0.0);
+        builder.define(TARGET_X, 0.0F);
+        builder.define(TARGET_Y, 0.0F);
+        builder.define(TARGET_Z, 0.0F);
     }
 
     @Override
