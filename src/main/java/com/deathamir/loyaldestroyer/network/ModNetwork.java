@@ -29,17 +29,24 @@ public final class ModNetwork {
         registrar.playToServer(CallMembersPayload.TYPE, CallMembersPayload.CODEC, (payload, context) ->
                 context.enqueueWork(() -> {
                     var player = context.player();
-                    if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)
-                            || !player.getInventory().contains(new ItemStack(ModItems.CALL_OF_MEMBERS.get()))
-                            || player.getCooldowns().isOnCooldown(ModItems.CALL_OF_MEMBERS.get())
-                            || payload.targets().isEmpty() || payload.targets().size() > 8) {
+                    if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+                    if (!player.getInventory().contains(new ItemStack(ModItems.CALL_OF_MEMBERS.get()))) {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.literal("CALL OF MEMBERS: item not found in your inventory."), true);
+                        return;
+                    }
+                    if (player.getCooldowns().isOnCooldown(ModItems.CALL_OF_MEMBERS.get())) {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.literal("CALL OF MEMBERS: support is rearming."), true);
+                        return;
+                    }
+                    if (payload.targets().isEmpty() || payload.targets().size() > 8) {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.literal("CALL OF MEMBERS: mark at least one target."), true);
                         return;
                     }
                     AircraftType aircraftType = AircraftType.byOrdinal(payload.aircraftKind());
                     BombType bombType = BombType.byOrdinal(payload.bombKind());
                     int dispatched = 0;
                     for (Vec3 target : payload.targets()) {
-                        if (target.distanceTo(player.position()) > 4096.0
+                        if (target.distanceTo(player.position()) > 160.0
                                 || target.y < level.getMinBuildHeight() + 2
                                 || target.y > level.getMaxBuildHeight() - 8
                                 || !level.hasChunkAt(net.minecraft.core.BlockPos.containing(target))) {
@@ -47,12 +54,14 @@ public final class ModNetwork {
                         }
                         AircraftEntity bomber = ModEntities.aircraft(aircraftType).get().create(level);
                         if (bomber == null) continue;
-                        Vec3 approach = new Vec3(1.0, 0.0, 1.0).normalize();
-                        Vec3 spawn = target.subtract(approach.scale(420.0)).add(0.0, 170.0, 0.0);
+                        Vec3 direction = new Vec3(target.x - player.getX(), 0.0, target.z - player.getZ()).normalize();
+                        if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0.0, 0.0, 1.0);
+                        double spawnY = Math.min(level.getMaxBuildHeight() - 12.0, Math.max(player.getY() + 65.0, target.y + 65.0));
+                        spawnY = Math.max(level.getMinBuildHeight() + 8.0, spawnY);
+                        Vec3 spawn = new Vec3(player.getX(), spawnY, player.getZ()).subtract(direction.scale(40.0));
                         bomber.setPos(spawn.x, spawn.y, spawn.z);
                         bomber.setCallTarget(target, bombType);
-                        level.addFreshEntity(bomber);
-                        dispatched++;
+                        if (level.addFreshEntity(bomber)) dispatched++;
                     }
                     if (dispatched > 0) {
                         player.getCooldowns().addCooldown(ModItems.CALL_OF_MEMBERS.get(), 600);

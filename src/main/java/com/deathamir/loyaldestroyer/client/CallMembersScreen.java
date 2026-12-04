@@ -23,8 +23,9 @@ public final class CallMembersScreen extends Screen {
     private int mapTop;
     private int mapWidth;
     private int mapHeight;
-    private final int[][] terrainColors = new int[48][36];
-    private static final double MAP_RANGE = 512.0;
+    private final int[][] terrainColors = new int[160][120];
+    private Button dispatchButton;
+    private static final double MAP_RANGE = 256.0;
 
     public CallMembersScreen() {
         super(Component.literal("CALL OF MEMBERS // TACTICAL AIR SUPPORT"));
@@ -41,12 +42,16 @@ public final class CallMembersScreen extends Screen {
         mapWidth = Math.min(390, panelWidth - 250);
         mapHeight = panelHeight - 116;
         if (minecraft.level != null && minecraft.player != null) {
-            for (int gx = 0; gx < 48; gx++) {
-                for (int gz = 0; gz < 36; gz++) {
-                    double wx = minecraft.player.getX() + ((gx + 0.5) / 48.0 - 0.5) * MAP_RANGE;
-                    double wz = minecraft.player.getZ() + ((gz + 0.5) / 36.0 - 0.5) * MAP_RANGE;
+            for (int gx = 0; gx < 160; gx++) {
+                for (int gz = 0; gz < 120; gz++) {
+                    double wx = minecraft.player.getX() + ((gx + 0.5) / 160.0 - 0.5) * MAP_RANGE;
+                    double wz = minecraft.player.getZ() + ((gz + 0.5) / 120.0 - 0.5) * MAP_RANGE;
                     int bx = net.minecraft.util.Mth.floor(wx);
                     int bz = net.minecraft.util.Mth.floor(wz);
+                    if (!minecraft.level.hasChunkAt(new BlockPos(bx, minecraft.level.getMinBuildHeight(), bz))) {
+                        terrainColors[gx][gz] = 0xFF18252B;
+                        continue;
+                    }
                     int by = minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
                     BlockPos ground = new BlockPos(bx, Math.max(minecraft.level.getMinBuildHeight(), by - 1), bz);
                     int color = minecraft.level.getBlockState(ground).getMapColor(minecraft.level, ground).col;
@@ -71,11 +76,11 @@ public final class CallMembersScreen extends Screen {
                 b -> addTarget(minecraft.player.position())).bounds(right, mapTop + 68,
                 panelWidth - mapWidth - 54, 20).build());
         addRenderableWidget(Button.builder(Component.literal("REMOVE LAST MARK"),
-                b -> { if (!targets.isEmpty()) targets.remove(targets.size() - 1); })
+                b -> { if (!targets.isEmpty()) targets.remove(targets.size() - 1); updateDispatchLabel(); })
                 .bounds(right, mapTop + 94, panelWidth - mapWidth - 54, 20).build());
         addRenderableWidget(Button.builder(Component.literal("CLEAR ALL MARKS"),
-                b -> targets.clear()).bounds(right, mapTop + 120, panelWidth - mapWidth - 54, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("DISPATCH " + targets.size() + " STRIKE(S)"),
+                b -> { targets.clear(); updateDispatchLabel(); }).bounds(right, mapTop + 120, panelWidth - mapWidth - 54, 20).build());
+        dispatchButton = addRenderableWidget(Button.builder(Component.literal("DISPATCH 0 STRIKE(S)"),
                 b -> dispatch()).bounds(right, mapTop + mapHeight - 4, panelWidth - mapWidth - 54, 24).build());
         addRenderableWidget(Button.builder(Component.literal("CANCEL"), b -> onClose())
                 .bounds(right, mapTop + mapHeight + 24, panelWidth - mapWidth - 54, 20).build());
@@ -84,6 +89,11 @@ public final class CallMembersScreen extends Screen {
     private void addTarget(Vec3 pos) {
         if (targets.size() >= 8) return;
         targets.add(new Vec3(pos.x, pos.y, pos.z));
+        updateDispatchLabel();
+    }
+
+    private void updateDispatchLabel() {
+        if (dispatchButton != null) dispatchButton.setMessage(Component.literal("DISPATCH " + targets.size() + " STRIKE(S)"));
     }
 
     private void dispatch() {
@@ -102,7 +112,9 @@ public final class CallMembersScreen extends Screen {
             double z = minecraft.player.getZ() + nz * MAP_RANGE;
             int y = minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(z));
-            addTarget(new Vec3(x, y, z));
+            if (minecraft.level.hasChunkAt(new BlockPos(net.minecraft.util.Mth.floor(x), y, net.minecraft.util.Mth.floor(z)))) {
+                addTarget(new Vec3(x, y, z));
+            }
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -118,15 +130,15 @@ public final class CallMembersScreen extends Screen {
         gui.fill(left, top, left + panelWidth, top + panelHeight, 0xF00A1720);
         gui.fill(left, top, left + panelWidth, top + 3, 0xFF42D8C2);
         gui.drawString(font, "CALL OF MEMBERS", left + 18, top + 14, 0xFFE9F7FF, false);
-        gui.drawString(font, "TACTICAL TOP-DOWN MAP  /  CLICK TO MARK  /  MAX 8 TARGETS",
+        gui.drawString(font, "LIVE TERRAIN MAP  /  CLICK TO MARK  /  MAX 8 TARGETS",
                 left + 18, top + 32, 0xFF8DAEBC, false);
         gui.fill(mapLeft, mapTop, mapLeft + mapWidth, mapTop + mapHeight, 0xFF102B31);
-        for (int gx = 0; gx < 48; gx++) {
-            for (int gz = 0; gz < 36; gz++) {
-                int x0 = mapLeft + gx * mapWidth / 48;
-                int x1 = mapLeft + (gx + 1) * mapWidth / 48 + 1;
-                int y0 = mapTop + gz * mapHeight / 36;
-                int y1 = mapTop + (gz + 1) * mapHeight / 36 + 1;
+        for (int gx = 0; gx < 160; gx++) {
+            for (int gz = 0; gz < 120; gz++) {
+                int x0 = mapLeft + gx * mapWidth / 160;
+                int x1 = mapLeft + (gx + 1) * mapWidth / 160 + 1;
+                int y0 = mapTop + gz * mapHeight / 120;
+                int y1 = mapTop + (gz + 1) * mapHeight / 120 + 1;
                 gui.fill(x0, y0, x1, y1, terrainColors[gx][gz]);
             }
         }
@@ -153,7 +165,7 @@ public final class CallMembersScreen extends Screen {
                 gui.drawString(font, Integer.toString(i + 1), tx + 7, tz - 4, 0xFFFFE7B3, true);
             }
         }
-        gui.drawString(font, "RANGE: 512 BLOCKS  |  MARKS: " + targets.size() + "/8",
+        gui.drawString(font, "RANGE: 256 BLOCKS  |  MARKS: " + targets.size() + "/8",
                 mapLeft, mapTop + mapHeight + 8, 0xFF8DAEBC, false);
         super.render(gui, mouseX, mouseY, partialTick);
     }

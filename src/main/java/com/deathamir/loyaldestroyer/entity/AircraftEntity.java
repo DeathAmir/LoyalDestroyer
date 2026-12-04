@@ -78,6 +78,9 @@ public class AircraftEntity extends Entity {
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> MISSION_DROPPED =
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> DROP_X = SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DROP_Y = SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DROP_Z = SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
 
     private final AircraftType type;
 
@@ -139,6 +142,9 @@ public class AircraftEntity extends Entity {
         builder.define(EXIT_Y, 0.0F);
         builder.define(EXIT_Z, 0.0F);
         builder.define(MISSION_DROPPED, false);
+        builder.define(DROP_X, 0.0F);
+        builder.define(DROP_Y, 0.0F);
+        builder.define(DROP_Z, 0.0F);
     }
 
     public float getThrottle() { return entityData.get(THROTTLE); }
@@ -151,7 +157,12 @@ public class AircraftEntity extends Entity {
 
     public void setCallTarget(Vec3 target, BombType kind) {
         Vec3 direction = new Vec3(target.x - getX(), 0.0, target.z - getZ()).normalize();
-        Vec3 exit = target.add(direction.scale(420.0)).add(0.0, 150.0, 0.0);
+        if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0.0, 0.0, 1.0);
+        Vec3 drop = target.subtract(direction.scale(24.0)).add(0.0, 58.0, 0.0);
+        Vec3 exit = target.add(direction.scale(110.0)).add(0.0, 75.0, 0.0);
+        entityData.set(DROP_X, (float) drop.x);
+        entityData.set(DROP_Y, (float) drop.y);
+        entityData.set(DROP_Z, (float) drop.z);
         entityData.set(MISSION_X, (float) target.x);
         entityData.set(MISSION_Y, (float) target.y);
         entityData.set(MISSION_Z, (float) target.z);
@@ -380,8 +391,7 @@ public class AircraftEntity extends Entity {
         Vec3 missionAim = callMission
                 ? (entityData.get(MISSION_DROPPED)
                     ? new Vec3(entityData.get(EXIT_X), entityData.get(EXIT_Y), entityData.get(EXIT_Z))
-                    : new Vec3(entityData.get(MISSION_X), entityData.get(MISSION_Y), entityData.get(MISSION_Z))
-                        .subtract(new Vec3(1.0, 0.0, 1.0).normalize().scale(185.0)).add(0.0, 125.0, 0.0))
+                    : new Vec3(entityData.get(DROP_X), entityData.get(DROP_Y), entityData.get(DROP_Z)))
                 : Vec3.ZERO;
         Vec3 missionDelta = callMission ? missionAim.subtract(position()) : Vec3.ZERO;
         float missionYaw = callMission
@@ -404,13 +414,18 @@ public class AircraftEntity extends Entity {
         boolean canRotate = speed >= f.takeoffSpeed();
         float wantPitch = targetPitch;
         if (callMission && !entityData.get(MISSION_DROPPED)) {
-            int aheadX = Mth.floor(getX() + Math.sin(Math.toRadians(getYRot())) * 42.0);
-            int aheadZ = Mth.floor(getZ() - Math.cos(Math.toRadians(getYRot())) * 42.0);
-            int terrain = level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    aheadX, aheadZ);
-            if (terrain + 42 > getY()) {
-                wantPitch = -28.0F;
+            int highestTerrain = level().getMinBuildHeight();
+            double headingX = Math.sin(Math.toRadians(getYRot()));
+            double headingZ = -Math.cos(Math.toRadians(getYRot()));
+            for (int distance : new int[]{24, 48, 72, 96}) {
+                int aheadX = Mth.floor(getX() + headingX * distance);
+                int aheadZ = Mth.floor(getZ() + headingZ * distance);
+                if (level().hasChunkAt(new net.minecraft.core.BlockPos(aheadX, level().getMinBuildHeight(), aheadZ))) {
+                    highestTerrain = Math.max(highestTerrain, level().getHeight(
+                            net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, aheadX, aheadZ));
+                }
             }
+            if (highestTerrain + 48.0 > getY()) wantPitch = -28.0F;
         }
         if (grounded && !(canRotate && targetPitch < -6.0F)) {
             wantPitch = 0.0F;
@@ -431,7 +446,7 @@ public class AircraftEntity extends Entity {
 
         if (callMission) {
             double missionDistance = position().distanceTo(missionAim);
-            if (!entityData.get(MISSION_DROPPED) && missionDistance < 34.0) {
+            if (!entityData.get(MISSION_DROPPED) && missionDistance < 18.0) {
                 pendingDrop = true;
             } else if (entityData.get(MISSION_DROPPED) && missionDistance < 34.0) {
                 entityData.set(CALL_MISSION, false);
