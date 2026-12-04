@@ -16,6 +16,7 @@
   "key.loyaldestroyer.bay_doors": "Open / close bomb bay",
   "key.loyaldestroyer.landing_gear": "Raise / lower landing gear",
   "key.loyaldestroyer.leave_aircraft": "Leave aircraft (on the ground)",
+  "key.loyaldestroyer.radar_lock": "Toggle radar target lock",
   "tooltip.loyaldestroyer.nuclear": "Nuclear bomb - blast radius %s blocks, thermal pulse, mushroom cloud",
   "tooltip.loyaldestroyer.penetrator": "Conventional bunker buster - burrows through blocks, detonates underground (radius %s)",
   "tooltip.loyaldestroyer.size": "Length %s m, diameter %s m",
