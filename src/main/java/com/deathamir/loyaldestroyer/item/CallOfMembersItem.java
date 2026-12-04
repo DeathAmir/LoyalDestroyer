@@ -1,7 +1,6 @@
 package com.deathamir.loyaldestroyer.item;
 
 import com.deathamir.loyaldestroyer.client.CallMembersScreen;
-import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -18,7 +17,8 @@ public final class CallOfMembersItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide) {
-            Minecraft.getInstance().setScreen(new CallMembersScreen());
+            net.neoforged.fml.DistExecutor.unsafeRunWhenOn(net.neoforged.api.distmarker.Dist.CLIENT,
+                    () -> () -> net.minecraft.client.Minecraft.getInstance().setScreen(new CallMembersScreen()));
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
