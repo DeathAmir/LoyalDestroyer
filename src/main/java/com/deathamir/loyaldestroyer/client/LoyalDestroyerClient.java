@@ -27,6 +27,7 @@ public final class LoyalDestroyerClient {
     public static final KeyMapping BAY = key("bay_doors", GLFW.GLFW_KEY_B);
     public static final KeyMapping GEAR = key("landing_gear", GLFW.GLFW_KEY_R);
     public static final KeyMapping DISMOUNT = key("leave_aircraft", GLFW.GLFW_KEY_X);
+    public static final KeyMapping RADAR = key("radar_lock", GLFW.GLFW_KEY_T);
 
     private static KeyMapping key(String name, int code) {
         return new KeyMapping("key.loyaldestroyer." + name, InputConstants.Type.KEYSYM, code, CATEGORY);
@@ -39,6 +40,7 @@ public final class LoyalDestroyerClient {
         event.register(BAY);
         event.register(GEAR);
         event.register(DISMOUNT);
+        event.register(RADAR);
     }
 
     @SubscribeEvent
@@ -80,6 +82,21 @@ public final class LoyalDestroyerClient {
                     if (f > 0.01) {
                         int a = (int) (Math.min(1.0, f) * 255.0);
                         gui.fill(0, 0, gui.guiWidth(), gui.guiHeight(), (a << 24) | 0xFFF2D6);
+                    }
+                });
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(LoyalDestroyer.MOD_ID, "radar_lock"),
+                (gui, delta) -> {
+                    net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+                    if (mc.player != null && mc.player.getVehicle() instanceof AircraftEntity aircraft
+                            && aircraft.isRadarLocked()) {
+                        int x = gui.guiWidth() / 2;
+                        int y = gui.guiHeight() / 2;
+                        gui.drawString(mc.font, "RADAR  •  LOCKED", x - 48, y + 28, 0xFF75F3B1, true);
+                        if (aircraft.getRadarTarget() != net.minecraft.world.phys.Vec3.ZERO) {
+                            net.minecraft.world.phys.Vec3 p = aircraft.getRadarTarget();
+                            gui.drawString(mc.font, String.format("X %.0f  Y %.0f  Z %.0f", p.x, p.y, p.z),
+                                    x - 62, y + 40, 0xFFE0F5FF, false);
+                        }
                     }
                 });
     }
