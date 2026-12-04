@@ -54,26 +54,26 @@ public class AircraftEntity extends Entity {
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> RADAR_LOCKED =
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Double> RADAR_X =
-            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> RADAR_Y =
-            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> RADAR_Z =
-            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Float> RADAR_X =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> RADAR_Y =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> RADAR_Z =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> CALL_MISSION =
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Double> MISSION_X =
-            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> MISSION_Y =
-            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> MISSION_Z =
-            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> EXIT_X =
-            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> EXIT_Y =
-            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
-    private static final EntityDataAccessor<Double> EXIT_Z =
-            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Float> MISSION_X =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> MISSION_Y =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> MISSION_Z =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> EXIT_X =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> EXIT_Y =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> EXIT_Z =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> MISSION_DROPPED =
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -125,16 +125,16 @@ public class AircraftEntity extends Entity {
         builder.define(BOMB_KIND, 0);
         builder.define(BOMB_COUNT, 0);
         builder.define(RADAR_LOCKED, false);
-        builder.define(RADAR_X, 0.0);
-        builder.define(RADAR_Y, 0.0);
-        builder.define(RADAR_Z, 0.0);
+        builder.define(RADAR_X, 0.0F);
+        builder.define(RADAR_Y, 0.0F);
+        builder.define(RADAR_Z, 0.0F);
         builder.define(CALL_MISSION, false);
-        builder.define(MISSION_X, 0.0);
-        builder.define(MISSION_Y, 0.0);
-        builder.define(MISSION_Z, 0.0);
-        builder.define(EXIT_X, 0.0);
-        builder.define(EXIT_Y, 0.0);
-        builder.define(EXIT_Z, 0.0);
+        builder.define(MISSION_X, 0.0F);
+        builder.define(MISSION_Y, 0.0F);
+        builder.define(MISSION_Z, 0.0F);
+        builder.define(EXIT_X, 0.0F);
+        builder.define(EXIT_Y, 0.0F);
+        builder.define(EXIT_Z, 0.0F);
         builder.define(MISSION_DROPPED, false);
     }
 
@@ -148,13 +148,13 @@ public class AircraftEntity extends Entity {
 
     public void setCallTarget(Vec3 target, BombType kind) {
         Vec3 direction = new Vec3(target.x - getX(), 0.0, target.z - getZ()).normalize();
-        Vec3 exit = target.add(direction.scale(280.0)).add(0.0, 72.0, 0.0);
-        entityData.set(MISSION_X, target.x);
-        entityData.set(MISSION_Y, target.y);
-        entityData.set(MISSION_Z, target.z);
-        entityData.set(EXIT_X, exit.x);
-        entityData.set(EXIT_Y, exit.y);
-        entityData.set(EXIT_Z, exit.z);
+        Vec3 exit = target.add(direction.scale(280.0)).add(0.0, 72.0, 0.0F);
+        entityData.set(MISSION_X, (float) target.x);
+        entityData.set(MISSION_Y, (float) target.y);
+        entityData.set(MISSION_Z, (float) target.z);
+        entityData.set(EXIT_X, (float) exit.x);
+        entityData.set(EXIT_Y, (float) exit.y);
+        entityData.set(EXIT_Z, (float) exit.z);
         entityData.set(BOMB_KIND, kind.ordinal());
         entityData.set(BOMB_COUNT, 1);
         entityData.set(BAY_OPEN, true);
@@ -554,9 +554,9 @@ public class AircraftEntity extends Entity {
                 net.minecraft.world.level.ClipContext.Fluid.ANY, pilot));
         if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
             Vec3 target = hit.getLocation();
-            entityData.set(RADAR_X, target.x);
-            entityData.set(RADAR_Y, target.y);
-            entityData.set(RADAR_Z, target.z);
+            entityData.set(RADAR_X, (float) target.x);
+            entityData.set(RADAR_Y, (float) target.y);
+            entityData.set(RADAR_Z, (float) target.z);
         }
     }
 
