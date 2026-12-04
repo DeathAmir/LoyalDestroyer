@@ -102,7 +102,7 @@ public final class LoyalDestroyerClient {
                         }
                         int rx = 82;
                         int ry = 82;
-                        gui.fill(12, 12, 152, 152, 0xA908171D);
+                        gui.fill(12, 12, 152, 152, 0xFF07131A);
                         gui.fill(12, 12, 152, 14, 0xFF53D7C2);
                         gui.drawString(mc.font, "TACTICAL RADAR", 22, 20, 0xFF9CFCE7, false);
                         int cx = 82;
@@ -111,11 +111,11 @@ public final class LoyalDestroyerClient {
                             for (int dy = -radius; dy <= radius; dy++) {
                                 int outer = (int) Math.sqrt(radius * radius - dy * dy);
                                 int inner = (int) Math.sqrt(Math.max(0, (radius - 1) * (radius - 1) - dy * dy));
-                                gui.fill(cx - outer, cy + dy, cx - inner, cy + dy + 1, 0x9953D7C2);
+                                gui.fill(cx - outer, cy + dy, cx - inner, cy + dy + 1, 0xFF53D7C2);
                                 gui.fill(cx + inner, cy + dy, cx + outer + 1, cy + dy + 1, 0x9953D7C2);
                             }
                         }
-                        gui.fill(cx, cy - 54, cx + 1, cy + 55, 0x6653D7C2);
+                        gui.fill(cx, cy - 54, cx + 1, cy + 55, 0xFF53D7C2);
                         gui.fill(cx - 54, cy, cx + 55, cy + 1, 0x6653D7C2);
                         long sweep = System.currentTimeMillis() / 18L;
                         double angle = (sweep % 360L) * Math.PI / 180.0;

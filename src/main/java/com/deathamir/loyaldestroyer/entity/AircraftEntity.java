@@ -101,6 +101,7 @@ public class AircraftEntity extends Entity {
     private int inputAge;
     private boolean pendingDrop;
     private int carpetTimer;
+    private int missionDropCooldown;
     private int closeTimer;
     private float serverDoor;
     private Vec3 lastMove = Vec3.ZERO;
@@ -170,7 +171,7 @@ public class AircraftEntity extends Entity {
         entityData.set(EXIT_Y, (float) exit.y);
         entityData.set(EXIT_Z, (float) exit.z);
         entityData.set(BOMB_KIND, kind.ordinal());
-        entityData.set(BOMB_COUNT, 1);
+        entityData.set(BOMB_COUNT, Math.max(1, Math.min(12, BayLayout.capacity(type, kind))));
         entityData.set(BAY_OPEN, true);
         entityData.set(GEAR_DOWN, false);
         entityData.set(CALL_MISSION, true);
@@ -189,6 +190,11 @@ public class AircraftEntity extends Entity {
     }
 
     // ------------------------------------------------------------------ interaction
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < 512.0 * 512.0;
+    }
+
     @Override
     public boolean isPickable() {
         return !isRemoved();
@@ -382,6 +388,7 @@ public class AircraftEntity extends Entity {
         double speed = getSpeed();
         double target = f.maxSpeed() * throttle;
         speed += Mth.clamp(target - speed, -f.accel() * 1.4, f.accel());
+        speed = Math.min(speed, 1.85);
         if (speed < 0.003) {
             speed = 0.0;
         }
@@ -446,7 +453,7 @@ public class AircraftEntity extends Entity {
 
         if (callMission) {
             double missionDistance = position().distanceTo(missionAim);
-            if (!entityData.get(MISSION_DROPPED) && missionDistance < 18.0) {
+            if (!entityData.get(MISSION_DROPPED) && missionDistance < 72.0) {
                 pendingDrop = true;
             } else if (entityData.get(MISSION_DROPPED) && missionDistance < 34.0) {
                 entityData.set(CALL_MISSION, false);
@@ -485,13 +492,13 @@ public class AircraftEntity extends Entity {
         }
         entityData.set(SPEED, (float) speed);
         lastMove = new Vec3(dir.x * speed, Math.max(vy, -1.0), dir.z * speed);
-        if (callMission && level() instanceof net.minecraft.server.level.ServerLevel server && tickCount % 2 == 0) {
+        if (callMission && level() instanceof net.minecraft.server.level.ServerLevel server && tickCount % 5 == 0) {
             Vec3 trail = position().subtract(dir.scale(18.0));
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
-                    trail.x, trail.y + 1.0, trail.z, 3, 1.2, 0.8, 1.2, 0.015);
-            if (tickCount % 8 == 0) {
+                    trail.x, trail.y + 1.0, trail.z, 2, 0.7, 0.45, 0.7, 0.006);
+            if (tickCount % 15 == 0) {
                 server.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                        trail.x, trail.y + 2.0, trail.z, 2, 0.8, 0.5, 0.8, 0.01);
+                        trail.x, trail.y + 1.5, trail.z, 1, 0.45, 0.3, 0.45, 0.004);
             }
         }
         if (onGround() && !isGearDown()) {
@@ -520,9 +527,10 @@ public class AircraftEntity extends Entity {
     private void bayTick() {
         serverDoor = Mth.clamp(serverDoor + (isBayOpen() ? 1.0F : -1.0F) / 12.0F, 0.0F, 1.0F);
         boolean doorsOpen = serverDoor >= 0.85F;
-        if (pendingDrop && doorsOpen) {
+        if (pendingDrop && doorsOpen && --missionDropCooldown <= 0) {
             releaseOne();
-            pendingDrop = false;
+            pendingDrop = entityData.get(CALL_MISSION) && !entityData.get(MISSION_DROPPED);
+            missionDropCooldown = 6;
         }
         if (isCarpet() && doorsOpen) {
             if (getBombCount() <= 0) {
@@ -571,8 +579,9 @@ public class AircraftEntity extends Entity {
         }
         sl.addFreshEntity(bomb);
         entityData.set(BOMB_COUNT, count - 1);
-        if (entityData.get(CALL_MISSION)) {
+        if (entityData.get(CALL_MISSION) && count - 1 <= 0) {
             entityData.set(MISSION_DROPPED, true);
+            pendingDrop = false;
         }
         Sounds.play(level(), world.x, world.y, world.z, "block.piston.extend", 1.5F, 0.6F);
     }

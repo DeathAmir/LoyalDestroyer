@@ -24,7 +24,7 @@ public class AircraftRenderer extends EntityRenderer<AircraftEntity> {
 
     @Override
     public boolean shouldRender(AircraftEntity entity, Frustum frustum, double x, double y, double z) {
-        return true;
+        return frustum.isVisible(entity.getBoundingBox().inflate(48.0, 20.0, 48.0));
     }
 
     @Override

@@ -58,7 +58,7 @@ public final class ModNetwork {
                         if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0.0, 0.0, 1.0);
                         double spawnY = Math.min(level.getMaxBuildHeight() - 12.0, Math.max(player.getY() + 65.0, target.y + 65.0));
                         spawnY = Math.max(level.getMinBuildHeight() + 8.0, spawnY);
-                        Vec3 spawn = new Vec3(player.getX(), spawnY, player.getZ()).subtract(direction.scale(40.0));
+                        Vec3 spawn = new Vec3(player.getX(), spawnY, player.getZ()).subtract(direction.scale(128.0));
                         bomber.setPos(spawn.x, spawn.y, spawn.z);
                         bomber.setCallTarget(target, bombType);
                         if (level.addFreshEntity(bomber)) dispatched++;
