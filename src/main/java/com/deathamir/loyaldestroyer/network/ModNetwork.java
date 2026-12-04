@@ -56,12 +56,24 @@ public final class ModNetwork {
                         if (bomber == null) continue;
                         Vec3 direction = new Vec3(target.x - player.getX(), 0.0, target.z - player.getZ()).normalize();
                         if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0.0, 0.0, 1.0);
-                        double spawnY = Math.min(level.getMaxBuildHeight() - 12.0, Math.max(player.getY() + 65.0, target.y + 65.0));
-                        spawnY = Math.max(level.getMinBuildHeight() + 8.0, spawnY);
-                        Vec3 spawn = new Vec3(player.getX(), spawnY, player.getZ()).subtract(direction.scale(128.0));
+                        double missionAltitude = bombType.hasParachute() ? 420.0 : 65.0;
+                        double spawnY = target.y + missionAltitude;
+                        Vec3 spawn = target.subtract(direction.scale(720.0)).add(0.0, spawnY - target.y, 0.0);
                         bomber.setPos(spawn.x, spawn.y, spawn.z);
                         bomber.setCallTarget(target, bombType);
-                        if (level.addFreshEntity(bomber)) dispatched++;
+                        bomber.setCustomName(net.minecraft.network.chat.Component.literal("AIRSTRIKE // " + player.getGameProfile().getName()));
+                        bomber.setCustomNameVisible(true);
+                        bomber.setGlowingTag(true);
+                        if (level.addFreshEntity(bomber)) {
+                            dispatched++;
+                            player.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                                    "STRIKE MARKED // " + player.getGameProfile().getName() + " // X "
+                                            + net.minecraft.util.Mth.floor(target.x) + " Y "
+                                            + net.minecraft.util.Mth.floor(target.y) + " Z "
+                                            + net.minecraft.util.Mth.floor(target.z)), false);
+                        } else {
+                            bomber.releaseMissionChunkTickets(level);
+                        }
                     }
                     if (dispatched > 0) {
                         player.getCooldowns().addCooldown(ModItems.CALL_OF_MEMBERS.get(), 600);

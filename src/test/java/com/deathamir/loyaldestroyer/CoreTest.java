@@ -77,6 +77,10 @@ class CoreTest {
         }
         assertTrue(BombType.GBU_57_MOP.penetrator());
         assertTrue(BombType.TSAR_BOMBA.hasParachute());
+        assertTrue(BombType.LITTLE_BOY.blastRadius() >= 100);
+        assertTrue(BombType.FAT_MAN.blastRadius() >= 120);
+        assertTrue(BombType.LITTLE_BOY.energy() > 4000);
+        assertTrue(BombType.FAT_MAN.energy() > BombType.LITTLE_BOY.energy());
     }
 
     @Test

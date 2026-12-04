@@ -11,6 +11,10 @@ import com.deathamir.loyaldestroyer.registry.ModEntities;
 import com.deathamir.loyaldestroyer.registry.ModItems;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -192,7 +196,7 @@ public class AircraftEntity extends Entity {
     // ------------------------------------------------------------------ interaction
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        return distance < 512.0 * 512.0;
+        return distance < 1024.0 * 1024.0;
     }
 
     @Override
@@ -275,6 +279,7 @@ public class AircraftEntity extends Entity {
             if (getBombCount() > 0) {
                 spawnAtLocation(new ItemStack(ModItems.itemFor(getBombKind()), getBombCount()));
             }
+            if (level() instanceof ServerLevel server) releaseMissionChunkTickets(server);
             discard();
             return true;
         }

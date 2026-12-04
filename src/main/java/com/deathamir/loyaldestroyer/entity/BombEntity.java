@@ -112,7 +112,8 @@ public class BombEntity extends Entity {
             entityData.set(CHUTE, true);
         }
         if (hasChute()) {
-            v = new Vec3(v.x * 0.96, v.y + (-0.45 - v.y) * 0.12, v.z * 0.96);
+            double chuteDescent = kind == BombType.TSAR_BOMBA ? -0.75 : -0.45;
+            v = new Vec3(v.x * 0.96, v.y + (chuteDescent - v.y) * 0.12, v.z * 0.96);
         } else {
             v = v.add(0.0, -GRAVITY, 0.0).scale(0.997);
             if (v.length() > MAX_SPEED) {

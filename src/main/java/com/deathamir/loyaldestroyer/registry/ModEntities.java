@@ -19,12 +19,12 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<AircraftEntity>> B29 =
             ENTITY_TYPES.register("b29", () -> EntityType.Builder
                     .<AircraftEntity>of((t, l) -> new AircraftEntity(t, l, AircraftType.B29), MobCategory.MISC)
-                    .sized(7.0F, 4.7F).clientTrackingRange(24).updateInterval(1).fireImmune().build("b29"));
+                    .sized(7.0F, 4.7F).clientTrackingRange(64).updateInterval(1).fireImmune().build("b29"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AircraftEntity>> B52H =
             ENTITY_TYPES.register("b52h", () -> EntityType.Builder
                     .<AircraftEntity>of((t, l) -> new AircraftEntity(t, l, AircraftType.B52H), MobCategory.MISC)
-                    .sized(9.0F, 5.2F).clientTrackingRange(24).updateInterval(1).fireImmune().build("b52h"));
+                    .sized(9.0F, 5.2F).clientTrackingRange(64).updateInterval(1).fireImmune().build("b52h"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BombEntity>> BOMB =
             ENTITY_TYPES.register("bomb", () -> EntityType.Builder
