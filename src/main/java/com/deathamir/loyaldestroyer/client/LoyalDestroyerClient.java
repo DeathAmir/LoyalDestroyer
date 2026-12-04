@@ -1,6 +1,7 @@
 package com.deathamir.loyaldestroyer.client;
 
 import com.deathamir.loyaldestroyer.LoyalDestroyer;
+import com.deathamir.loyaldestroyer.entity.AircraftEntity;
 import com.deathamir.loyaldestroyer.registry.ModEntities;
 import com.deathamir.loyaldestroyer.registry.ModItems;
 import com.mojang.blaze3d.platform.InputConstants;
