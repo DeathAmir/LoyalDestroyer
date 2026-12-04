@@ -91,9 +91,11 @@ public final class LoyalDestroyerClient {
                             && aircraft.isRadarLocked()) {
                         int x = gui.guiWidth() / 2;
                         int y = gui.guiHeight() / 2;
-                        gui.drawString(mc.font, "RADAR  •  LOCKED", x - 48, y + 28, 0xFF75F3B1, true);
+                        gui.drawString(mc.font, aircraft.hasRadarTarget() ? "RADAR  •  TARGET LOCKED"
+                                : "RADAR  •  SCANNING", x - 58, y + 28,
+                                aircraft.hasRadarTarget() ? 0xFF75F3B1 : 0xFFFFD166, true);
                         net.minecraft.world.phys.Vec3 p = aircraft.getRadarTarget();
-                        if (p.lengthSqr() > 0.001) {
+                        if (aircraft.hasRadarTarget() && p.lengthSqr() > 0.001) {
                             gui.drawString(mc.font, String.format("X %.0f  Y %.0f  Z %.0f", p.x, p.y, p.z),
                                     x - 62, y + 40, 0xFFE0F5FF, false);
                         }
@@ -120,7 +122,7 @@ public final class LoyalDestroyerClient {
                         int sy = cy + (int) (Math.sin(angle) * 50.0);
                         gui.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFFFFFFF);
                         gui.fill(sx - 2, sy - 2, sx + 2, sy + 2, 0xFF53D7C2);
-                        if (p.lengthSqr() > 0.001) {
+                        if (aircraft.hasRadarTarget() && p.lengthSqr() > 0.001) {
                             double dx = p.x - aircraft.getX();
                             double dz = p.z - aircraft.getZ();
                             double scale = Math.min(1.0, Math.sqrt(dx * dx + dz * dz) / 768.0);
