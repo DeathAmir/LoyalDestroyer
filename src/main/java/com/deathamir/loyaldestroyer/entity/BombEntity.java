@@ -6,6 +6,7 @@ import com.deathamir.loyaldestroyer.core.BlastMath;
 import com.deathamir.loyaldestroyer.core.BombType;
 import com.deathamir.loyaldestroyer.registry.ModEntities;
 import com.deathamir.loyaldestroyer.entity.WaterSplashEntity;
+import com.deathamir.loyaldestroyer.event.TargetEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import java.util.UUID;
 
 /** A released bomb: falls nose-first, airbursts (nuclear) or burrows into the ground (GBU-57 MOP). */
 public class BombEntity extends Entity {
@@ -52,10 +54,15 @@ public class BombEntity extends Entity {
     private int age;
     private BlastMath.Penetration penetration;
     private Vec3 burrowDir = new Vec3(0, -1, 0);
+    private UUID targetMarkerId;
 
     public BombEntity(EntityType<? extends BombEntity> type, Level level) {
         super(type, level);
         this.noPhysics = true;
+    }
+
+    public void setTargetMarker(UUID markerId) {
+        targetMarkerId = markerId;
     }
 
     public void setKind(BombType kind) {
@@ -269,6 +276,10 @@ public class BombEntity extends Entity {
             blast.setPos(at.x, at.y, at.z);
             sl.addFreshEntity(blast);
         }
+        if (targetMarkerId != null) {
+            TargetEvents.onTargetBombDetonated(sl, targetMarkerId);
+            targetMarkerId = null;
+        }
         discard();
     }
 
@@ -276,11 +287,13 @@ public class BombEntity extends Entity {
     protected void readAdditionalSaveData(CompoundTag tag) {
         entityData.set(KIND, tag.getInt("Kind"));
         age = tag.getInt("Age");
+        targetMarkerId = tag.hasUUID("TargetMarker") ? tag.getUUID("TargetMarker") : null;
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("Kind", entityData.get(KIND));
         tag.putInt("Age", age);
+        if (targetMarkerId != null) tag.putUUID("TargetMarker", targetMarkerId);
     }
 }

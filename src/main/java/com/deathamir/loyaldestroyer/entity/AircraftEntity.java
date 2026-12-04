@@ -34,6 +34,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * A rideable bomber. The server is authoritative: the pilot's look direction steers, W/S set the throttle and
@@ -113,6 +114,7 @@ public class AircraftEntity extends Entity {
     private int closeTimer;
     private float serverDoor;
     private Vec3 lastMove = Vec3.ZERO;
+    private UUID targetMarkerId;
 
     public AircraftEntity(EntityType<?> entityType, Level level, AircraftType type) {
         super(entityType, level);
@@ -165,11 +167,15 @@ public class AircraftEntity extends Entity {
     public int getBombCount() { return entityData.get(BOMB_COUNT); }
 
     public void setCallTarget(Vec3 target, BombType kind) {
+        setCallTarget(target, kind, Math.min(12, BayLayout.capacity(type, kind)), null);
+    }
+
+    public void setCallTarget(Vec3 target, BombType kind, int bombCount, UUID markerId) {
         Vec3 direction = new Vec3(target.x - getX(), 0.0, target.z - getZ()).normalize();
         if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0.0, 0.0, 1.0);
         double missionAltitude = kind.hasParachute() ? 420.0 : 58.0;
         Vec3 drop = target.add(0.0, missionAltitude, 0.0);
-        Vec3 exit = target.add(direction.scale(110.0)).add(0.0, missionAltitude + 24.0, 0.0);
+        Vec3 exit = target.add(direction.scale(360.0)).add(0.0, missionAltitude + 110.0, 0.0);
         entityData.set(DROP_X, (float) drop.x);
         entityData.set(DROP_Y, (float) drop.y);
         entityData.set(DROP_Z, (float) drop.z);
@@ -180,7 +186,8 @@ public class AircraftEntity extends Entity {
         entityData.set(EXIT_Y, (float) exit.y);
         entityData.set(EXIT_Z, (float) exit.z);
         entityData.set(BOMB_KIND, kind.ordinal());
-        entityData.set(BOMB_COUNT, Math.max(1, Math.min(12, BayLayout.capacity(type, kind))));
+        entityData.set(BOMB_COUNT, Math.max(1, Math.min(Math.min(12, BayLayout.capacity(type, kind)), bombCount)));
+        targetMarkerId = markerId;
         entityData.set(BAY_OPEN, true);
         entityData.set(GEAR_DOWN, false);
         entityData.set(CALL_MISSION, true);
@@ -517,7 +524,13 @@ public class AircraftEntity extends Entity {
 
         if (callMission && entityData.get(MISSION_DROPPED) && missionDelta.horizontalDistance() < 34.0) {
             entityData.set(CALL_MISSION, false);
-            if (level() instanceof ServerLevel server) releaseMissionChunkTickets(server);
+            if (level() instanceof ServerLevel server) {
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
+                        getX(), getY(), getZ(), 28, 3.0, 2.0, 3.0, 0.08);
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        getX(), getY() + 1.0, getZ(), 12, 1.4, 1.2, 1.4, 0.025);
+                releaseMissionChunkTickets(server);
+            }
             discard();
             return;
         }
@@ -632,6 +645,7 @@ public class AircraftEntity extends Entity {
             return;
         }
         bomb.setKind(kind);
+        if (targetMarkerId != null) bomb.setTargetMarker(targetMarkerId);
         bomb.setPos(world.x, world.y, world.z);
         bomb.setYRot(getYRot());
         bomb.setXRot(getXRot());

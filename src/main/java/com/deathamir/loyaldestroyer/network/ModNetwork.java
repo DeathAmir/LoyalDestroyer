@@ -16,11 +16,12 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import java.util.UUID;
 
 @EventBusSubscriber(modid = LoyalDestroyer.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class ModNetwork {
     private static final double MAX_MARK_DISTANCE = 180.0;
-    private static final double CINEMATIC_APPROACH_DISTANCE = 128.0;
+    private static final double CINEMATIC_APPROACH_DISTANCE = 18.0 * 16.0;
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
@@ -43,7 +44,7 @@ public final class ModNetwork {
                         return;
                     }
                     if (!TargetEvents.schedule(stand, level, (ServerPlayer) player, payload.bombKind(),
-                            payload.aircraftKind(), payload.delaySeconds())) {
+                            payload.aircraftKind(), payload.delaySeconds(), payload.bombCount())) {
                         player.displayClientMessage(net.minecraft.network.chat.Component.literal("TARGET: a strike is already scheduled."), true);
                     }
                 }));
@@ -109,35 +110,38 @@ public final class ModNetwork {
                 }));
     }
 
-    public static void dispatchTargetStrike(net.minecraft.server.level.ServerLevel level, Vec3 target,
-                                             BombType bombType, AircraftType aircraftType,
-                                             String ownerName, net.minecraft.world.entity.player.Player owner) {
+    public static boolean dispatchTargetStrike(net.minecraft.server.level.ServerLevel level, Vec3 target,
+                                                BombType bombType, AircraftType aircraftType, int bombCount,
+                                                UUID markerId, String ownerName,
+                                                net.minecraft.world.entity.player.Player owner) {
         Vec3 direction = owner == null
                 ? new Vec3(0.0, 0.0, 1.0)
                 : new Vec3(target.x - owner.getX(), 0.0, target.z - owner.getZ()).normalize();
         if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0.0, 0.0, 1.0);
         AircraftEntity bomber = ModEntities.aircraft(aircraftType).get().create(level);
-        if (bomber == null) return;
+        if (bomber == null) return false;
         double altitude = bombType.hasParachute() ? 420.0 : 65.0;
         Vec3 spawn = target.subtract(direction.scale(CINEMATIC_APPROACH_DISTANCE)).add(0.0, altitude, 0.0);
         bomber.setPos(spawn.x, spawn.y, spawn.z);
         bomber.setYRot((float) (net.minecraft.util.Mth.atan2(-direction.x, direction.z) * 57.29577951308232));
         bomber.setXRot(0.0F);
-        bomber.setCallTarget(target, bombType);
+        bomber.setCallTarget(target, bombType, bombCount, markerId);
         bomber.setCustomName(net.minecraft.network.chat.Component.literal("AIRSTRIKE // " + ownerName));
         bomber.setCustomNameVisible(true);
         bomber.setGlowingTag(true);
         if (!level.addFreshEntity(bomber)) {
             bomber.releaseMissionChunkTickets(level);
             if (owner != null) owner.displayClientMessage(net.minecraft.network.chat.Component.literal("TARGET: bomber spawn failed; check loaded chunks."), true);
-            return;
+            return false;
         }
         if (owner != null) {
             owner.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "TARGET // AIRSTRIKE INBOUND // X " + net.minecraft.util.Mth.floor(target.x)
                             + " Y " + net.minecraft.util.Mth.floor(target.y)
-                            + " Z " + net.minecraft.util.Mth.floor(target.z)), false);
+                            + " Z " + net.minecraft.util.Mth.floor(target.z)
+                            + " // BOMBS: " + bombCount), false);
         }
+        return true;
     }
 
     private ModNetwork() {
