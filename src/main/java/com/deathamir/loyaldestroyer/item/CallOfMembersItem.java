@@ -6,11 +6,19 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.network.chat.Component;
+import java.util.List;
 import net.minecraft.world.level.Level;
 
 public final class CallOfMembersItem extends Item {
     public CallOfMembersItem(Properties properties) {
         super(properties.stacksTo(1));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.loyaldestroyer.call_of_members"));
     }
 
     @Override
