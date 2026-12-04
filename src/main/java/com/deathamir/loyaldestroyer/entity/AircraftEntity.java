@@ -60,6 +60,22 @@ public class AircraftEntity extends Entity {
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
     private static final EntityDataAccessor<Double> RADAR_Z =
             SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Boolean> CALL_MISSION =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Double> MISSION_X =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> MISSION_Y =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> MISSION_Z =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> EXIT_X =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> EXIT_Y =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Double> EXIT_Z =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.DOUBLE);
+    private static final EntityDataAccessor<Boolean> MISSION_DROPPED =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final AircraftType type;
 
@@ -112,6 +128,14 @@ public class AircraftEntity extends Entity {
         builder.define(RADAR_X, 0.0);
         builder.define(RADAR_Y, 0.0);
         builder.define(RADAR_Z, 0.0);
+        builder.define(CALL_MISSION, false);
+        builder.define(MISSION_X, 0.0);
+        builder.define(MISSION_Y, 0.0);
+        builder.define(MISSION_Z, 0.0);
+        builder.define(EXIT_X, 0.0);
+        builder.define(EXIT_Y, 0.0);
+        builder.define(EXIT_Z, 0.0);
+        builder.define(MISSION_DROPPED, false);
     }
 
     public float getThrottle() { return entityData.get(THROTTLE); }
@@ -121,6 +145,24 @@ public class AircraftEntity extends Entity {
     public boolean isCarpet() { return entityData.get(CARPET); }
     public BombType getBombKind() { return BombType.byOrdinal(entityData.get(BOMB_KIND)); }
     public int getBombCount() { return entityData.get(BOMB_COUNT); }
+
+    public void setCallTarget(Vec3 target, BombType kind) {
+        Vec3 direction = target.subtract(position()).normalize();
+        Vec3 exit = target.add(direction.scale(280.0));
+        entityData.set(MISSION_X, target.x);
+        entityData.set(MISSION_Y, target.y);
+        entityData.set(MISSION_Z, target.z);
+        entityData.set(EXIT_X, exit.x);
+        entityData.set(EXIT_Y, exit.y);
+        entityData.set(EXIT_Z, exit.z);
+        entityData.set(BOMB_KIND, kind.ordinal());
+        entityData.set(BOMB_COUNT, 1);
+        entityData.set(BAY_OPEN, true);
+        entityData.set(GEAR_DOWN, false);
+        entityData.set(CALL_MISSION, true);
+        entityData.set(MISSION_DROPPED, false);
+        entityData.set(THROTTLE, 1.0F);
+    }
     public boolean isRadarLocked() { return entityData.get(RADAR_LOCKED); }
     public Vec3 getRadarTarget() {
         return new Vec3(entityData.get(RADAR_X), entityData.get(RADAR_Y), entityData.get(RADAR_Z));
@@ -313,6 +355,8 @@ public class AircraftEntity extends Entity {
         float throttle = getThrottle();
         if (pilot != null) {
             throttle = Mth.clamp(throttle + throttleInput * 0.015F, 0.0F, 1.0F);
+        } else if (entityData.get(CALL_MISSION)) {
+            throttle = 1.0F;
         } else {
             throttle = Math.max(0.0F, throttle - 0.02F);
         }
@@ -326,8 +370,21 @@ public class AircraftEntity extends Entity {
         }
 
         boolean grounded = onGround();
-        float targetYaw = pilot != null ? pilot.getYRot() : getYRot();
-        float targetPitch = pilot != null ? Mth.clamp(pilot.getXRot(), -35.0F, 35.0F) : 0.0F;
+        boolean callMission = pilot == null && entityData.get(CALL_MISSION);
+        Vec3 missionAim = callMission
+                ? (entityData.get(MISSION_DROPPED)
+                    ? new Vec3(entityData.get(EXIT_X), entityData.get(EXIT_Y), entityData.get(EXIT_Z))
+                    : new Vec3(entityData.get(MISSION_X), entityData.get(MISSION_Y), entityData.get(MISSION_Z)))
+                : Vec3.ZERO;
+        Vec3 missionDelta = callMission ? missionAim.subtract(position()) : Vec3.ZERO;
+        float missionYaw = callMission
+                ? (float) (Mth.atan2(-missionDelta.x, missionDelta.z) * 57.29577951308232) : getYRot();
+        float missionPitch = callMission
+                ? (float) (-Mth.atan2(missionDelta.y, Math.max(1.0E-3, missionDelta.horizontalDistance()))
+                    * 57.29577951308232) : 0.0F;
+        float targetYaw = pilot != null ? pilot.getYRot() : missionYaw;
+        float targetPitch = pilot != null ? Mth.clamp(pilot.getXRot(), -35.0F, 35.0F)
+                : callMission ? Mth.clamp(missionPitch, -28.0F, 22.0F) : 0.0F;
         float speedFrac = (float) Mth.clamp(speed / f.takeoffSpeed(), 0.0, 1.6);
         float yawRate = grounded ? 1.4F * Math.min(1.0F, speedFrac) : 1.6F + 1.2F * speedFrac;
         float yawError = Mth.wrapDegrees(targetYaw - getYRot());
@@ -356,6 +413,16 @@ public class AircraftEntity extends Entity {
         float curRoll = entityData.get(ROLL);
         entityData.set(ROLL, curRoll + (rollTarget - curRoll) * 0.075F);
 
+        if (callMission) {
+            double missionDistance = position().distanceTo(missionAim);
+            if (!entityData.get(MISSION_DROPPED) && missionDistance < 82.0) {
+                pendingDrop = true;
+            } else if (entityData.get(MISSION_DROPPED) && missionDistance < 34.0) {
+                entityData.set(CALL_MISSION, false);
+                discard();
+                return;
+            }
+        }
         Vec3 dir = Vec3.directionFromRotation(getXRot(), getYRot());
         double vy = dir.y * speed;
         if (grounded && !(canRotate && getXRot() < -3.0F)) {
@@ -456,6 +523,9 @@ public class AircraftEntity extends Entity {
         }
         sl.addFreshEntity(bomb);
         entityData.set(BOMB_COUNT, count - 1);
+        if (entityData.get(CALL_MISSION)) {
+            entityData.set(MISSION_DROPPED, true);
+        }
         Sounds.play(level(), world.x, world.y, world.z, "block.piston.extend", 1.5F, 0.6F);
     }
 
