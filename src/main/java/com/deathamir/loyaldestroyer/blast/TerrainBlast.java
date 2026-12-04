@@ -153,7 +153,7 @@ public final class TerrainBlast {
     }
 
     private static boolean isVegetation(BlockState state) {
-        return state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS)
+        return state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS) || state.is(BlockTags.CROPS)
                 || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.SHORT_GRASS)
                 || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
                 || state.is(Blocks.LARGE_FERN) || state.is(Blocks.DEAD_BUSH)
@@ -184,12 +184,18 @@ public final class TerrainBlast {
             if (!up.isAir() && up.getFluidState().isEmpty() && up.canBeReplaced()) {
                 level.setBlock(above, Blocks.AIR.defaultBlockState(), FLAGS);
             }
-            if (isVegetation(st)) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
-                if (st.is(Blocks.GRASS_BLOCK)) {
-                    level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), FLAGS);
+            boolean removedVegetation = false;
+            for (int y = top, depth = 0; y >= level.getMinBuildHeight() && depth < 32; y--, depth++) {
+                pos.set(x, y, z);
+                BlockState vegetation = level.getBlockState(pos);
+                if (isVegetation(vegetation)) {
+                    level.setBlock(pos, vegetation.is(Blocks.GRASS_BLOCK)
+                            ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.AIR.defaultBlockState(), FLAGS);
+                    removedVegetation = true;
                 }
-            } else if (LoyalConfig.FIRE.get() && random.nextInt(6) == 0
+            }
+            pos.set(x, top, z);
+            if (!removedVegetation && LoyalConfig.FIRE.get() && random.nextInt(6) == 0
                     && st.isFlammable(level, pos, Direction.UP) && level.getBlockState(above).isAir()) {
                 level.setBlock(above, Blocks.FIRE.defaultBlockState(), 3);
             }
