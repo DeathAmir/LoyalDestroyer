@@ -49,6 +49,8 @@ public final class ClientEvents {
             action = AircraftInputPayload.GEAR;
         } else if (LoyalDestroyerClient.DISMOUNT.consumeClick()) {
             action = AircraftInputPayload.DISMOUNT;
+        } else if (LoyalDestroyerClient.RADAR.consumeClick()) {
+            action = AircraftInputPayload.RADAR;
         }
         sinceSent++;
         if (action != AircraftInputPayload.NONE || throttle != lastThrottle || sinceSent >= 4) {
