@@ -130,14 +130,23 @@ public class BombEntity extends Entity {
             detonate(sl, where.add(0.0, 1.0, 0.0));
             return;
         }
+        BlockPos impactPos = BlockPos.containing(where);
+        boolean waterImpact = !sl.getFluidState(impactPos).isEmpty()
+                || !sl.getFluidState(impactPos.below()).isEmpty();
         setPos(where.x, where.y, where.z);
+        if (waterImpact) {
+            sl.sendParticles(ParticleTypes.SPLASH, where.x, where.y, where.z, 110, 2.4, 1.1, 2.4, 0.32);
+            sl.sendParticles(ParticleTypes.BUBBLE, where.x, where.y, where.z, 55, 1.5, 1.8, 1.5, 0.12);
+            sl.sendParticles(ParticleTypes.CLOUD, where.x, where.y + 0.4, where.z, 24, 1.1, 0.7, 1.1, 0.08);
+        } else {
+            sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()),
+                    where.x, where.y + 0.5, where.z, 26, 0.55, 0.45, 0.55, 0.18);
+        }
         burrowDir = velocity.length() > 1.0E-4 ? velocity.normalize() : new Vec3(0, -1, 0);
         penetration = new BlastMath.Penetration(velocity.length());
         state = State.PENETRATING;
         setDeltaMovement(Vec3.ZERO);
         Sounds.play(sl, where.x, where.y, where.z, "block.anvil.land", 2.0F, 0.5F);
-        sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()),
-                where.x, where.y + 0.5, where.z, 40, 0.8, 0.5, 0.8, 0.3);
     }
 
     private void burrow(ServerLevel sl) {

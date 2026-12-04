@@ -111,15 +111,13 @@ public class BlastEntity extends Entity {
         terrain = new TerrainBlast(sl, centre, kind, r);
         if (kind.nuclear()) {
             sl.sendParticles(ParticleTypes.FLASH, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
-            sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
             if (LoyalConfig.ENTITY_DAMAGE.get()) {
                 thermalPulse(sl, centre, r);
             }
         } else {
-            sl.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
-            sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()),
-                    getX(), surface + 1.0, getZ(), 500, 4.0, 6.0, 4.0, 1.4);
-            sl.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), surface + 1.0, getZ(), 80, 3.0, 4.0, 3.0, 0.25);
+            sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DEEPSLATE.defaultBlockState()),
+                    getX(), getY(), getZ(), 90, 1.8, 1.2, 1.8, 0.42);
+            sl.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY(), getZ(), 36, 1.4, 1.0, 1.4, 0.08);
         }
     }
 

@@ -305,7 +305,11 @@ public class AircraftEntity extends Entity {
         float targetPitch = pilot != null ? Mth.clamp(pilot.getXRot(), -35.0F, 35.0F) : 0.0F;
         float speedFrac = (float) Mth.clamp(speed / f.takeoffSpeed(), 0.0, 1.6);
         float yawRate = grounded ? 1.4F * Math.min(1.0F, speedFrac) : 1.6F + 1.2F * speedFrac;
-        float dyaw = Mth.clamp(Mth.wrapDegrees(targetYaw - getYRot()), -yawRate, yawRate);
+        float yawError = Mth.wrapDegrees(targetYaw - getYRot());
+        if (Math.abs(yawError) < 0.08F) {
+            yawError = 0.0F;
+        }
+        float dyaw = Mth.clamp(yawError * 0.18F, -yawRate, yawRate);
         setYRot(getYRot() + dyaw);
 
         boolean canRotate = speed >= f.takeoffSpeed();
@@ -316,12 +320,16 @@ public class AircraftEntity extends Entity {
         if (!grounded && speed < f.stallSpeed()) {
             wantPitch = Math.max(wantPitch, (float) (28.0 * (1.0 - speed / f.stallSpeed())));
         }
-        float dpitch = Mth.clamp(wantPitch - getXRot(), -1.4F, 1.4F);
+        float pitchError = wantPitch - getXRot();
+        if (Math.abs(pitchError) < 0.06F) {
+            pitchError = 0.0F;
+        }
+        float dpitch = Mth.clamp(pitchError * 0.14F, -0.85F, 0.85F);
         setXRot(getXRot() + dpitch);
 
         float rollTarget = grounded ? 0.0F : Mth.clamp(dyaw * 10.0F, -35.0F, 35.0F);
         float curRoll = entityData.get(ROLL);
-        entityData.set(ROLL, curRoll + (rollTarget - curRoll) * 0.12F);
+        entityData.set(ROLL, curRoll + (rollTarget - curRoll) * 0.075F);
 
         Vec3 dir = Vec3.directionFromRotation(getXRot(), getYRot());
         double vy = dir.y * speed;

@@ -78,7 +78,19 @@ public final class TerrainBlast {
         float res = resistance(pos, st);
         double e = BlastMath.sphereEnergy(shape.dist[i], radius, kind.energy());
         if (res < BlastMath.Penetration.HARD_LIMIT && res < e) {
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+            if (debris < 280 && shape.dist[i] < radius * 0.62 && !st.hasBlockEntity()
+                    && random.nextInt(18) == 0) {
+                FallingBlockEntity fragment = FallingBlockEntity.fall(level, pos.immutable(), st);
+                double dx = shape.x[i] + (random.nextDouble() - 0.5) * 2.0;
+                double dz = shape.z[i] + (random.nextDouble() - 0.5) * 2.0;
+                double len = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
+                double kick = 0.45 + random.nextDouble() * 0.85;
+                fragment.setDeltaMovement(dx / len * kick, 0.65 + random.nextDouble() * 1.45,
+                        dz / len * kick);
+                debris++;
+            } else {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+            }
         }
         return 1;
     }

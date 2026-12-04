@@ -3,10 +3,10 @@ package com.deathamir.loyaldestroyer.core;
 /** The four bombs of the mod. Pure data - no Minecraft classes so it can be unit tested. */
 public enum BombType {
     //          id            length diam  nuclear radius burst energy depth speed cloud chute
-    LITTLE_BOY("little_boy", 3.00, 0.71, true, 52, 46, 260, 22, 1.3, 1.00, false),
-    FAT_MAN("fat_man", 3.25, 1.52, true, 66, 52, 330, 30, 1.5, 1.25, false),
-    TSAR_BOMBA("tsar_bomba", 8.00, 2.10, true, 135, 120, 600, 48, 2.4, 2.50, true),
-    GBU_57_MOP("gbu_57_mop", 6.20, 0.80, false, 30, 0, 60, 0, 1.0, 0.00, false);
+    LITTLE_BOY("little_boy", 3.00, 0.71, true, 64, 46, 340, 22, 1.45, 1.12, false),
+    FAT_MAN("fat_man", 3.25, 1.52, true, 82, 52, 430, 30, 1.65, 1.42, false),
+    TSAR_BOMBA("tsar_bomba", 8.00, 2.10, true, 190, 120, 900, 48, 2.7, 3.15, true),
+    GBU_57_MOP("gbu_57_mop", 6.20, 0.80, false, 34, 0, 60, 0, 1.0, 0.00, false);
 
     private final String id;
     private final double length;

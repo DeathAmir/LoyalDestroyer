@@ -136,7 +136,7 @@ public class BlastRenderer extends EntityRenderer<BlastEntity> {
         VertexConsumer add = buffer.getBuffer(CloudRenderTypes.additive());
         CloudGeo fx = new CloudGeo(add, ps.last(), 32);
         if (t < 125.0F) {
-            float rf = h * 0.17F * ease(t / 16.0F) * (1.0F - 0.4F * ss(40.0F, 125.0F, t));
+            float rf = h * 0.23F * ease(t / 16.0F) * (1.0F - 0.32F * ss(48.0F, 150.0F, t));
             float cy = burstY + (headY - burstY) * ease(t / 120.0F) * 0.55F;
             CloudGeo.Rings ball = new CloudGeo.Rings(15);
             float a = 1.0F - ss(85.0F, 125.0F, t);
@@ -172,24 +172,25 @@ public class BlastRenderer extends EntityRenderer<BlastEntity> {
 
     // ------------------------------------------------------------------ GBU-57 dust plume
     private void plume(BombType kind, float t, float radius, float front, PoseStack ps, MultiBufferSource buffer) {
-        float fade = 1.0F - ss(150.0F, 220.0F, t);
-        float diss = ss(110.0F, 220.0F, t);
-        float hp = 80.0F * ease(t / 45.0F);
-        float spread = ease(t / 70.0F);
+        float fade = 1.0F - ss(125.0F, 190.0F, t);
+        float diss = ss(95.0F, 190.0F, t);
+        float hp = 25.0F * ease(t / 34.0F);
+        float spread = ease(t / 48.0F);
         VertexConsumer smoke = buffer.getBuffer(CloudRenderTypes.smoke());
         CloudGeo geo = new CloudGeo(smoke, ps.last(), 24);
 
         CloudGeo.Rings col = new CloudGeo.Rings(22);
         for (int i = 0; i < 22; i++) {
             float f = i / 21.0F;
-            float r = 3.0F + 8.0F * spread * (float) Math.pow(f, 0.8F) + 0.8F * Mth.sin(f * 14.0F + t * 0.2F);
+            float r = 2.2F + 5.5F * spread * (float) Math.pow(f, 0.8F)
+                    + 0.55F * Mth.sin(f * 14.0F + t * 0.2F);
             col.set(i, r, f * hp, 1.2F * Mth.sin(f * 6.0F + t * 0.05F), 0.0F, (1.0F - ss(0.0F, 60.0F, t)) * (1.0F - f),
                     0.92F * fade * ss(0.0F, 4.0F, t));
         }
         geo.lathe(col, CloudGeo.DUST, diss, t * 0.02F, 2.0F);
 
         CloudGeo.Rings puff = new CloudGeo.Rings(13);
-        float pr = 6.0F + 12.0F * spread;
+        float pr = 4.0F + 8.0F * spread;
         for (int k = 0; k < 13; k++) {
             float an = (float) (Math.PI * k / 12.0);
             puff.set(k, pr * Mth.sin(an), hp + 0.5F * pr - pr * 0.8F * Mth.cos(an), 0.0F, 0.0F, 0.0F,
@@ -198,8 +199,8 @@ public class BlastRenderer extends EntityRenderer<BlastEntity> {
         geo.lathe(puff, CloudGeo.DUST, diss, t * 0.015F, 2.0F);
 
         CloudGeo.Rings wall = new CloudGeo.Rings(4);
-        float wr = Math.max(2.0F, front);
-        float wf = 1.0F - ss(60.0F, 160.0F, t);
+        float wr = Math.max(1.5F, front * 0.72F);
+        float wf = 1.0F - ss(45.0F, 125.0F, t);
         wall.set(0, wr * 0.9F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
         wall.set(1, wr, 2.0F, 0.0F, 0.0F, 0.0F, 0.85F * wf);
         wall.set(2, wr * 0.9F, 4.0F, 0.0F, 0.0F, 0.0F, 0.7F * wf);
