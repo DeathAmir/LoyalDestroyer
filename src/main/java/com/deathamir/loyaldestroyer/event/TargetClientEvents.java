@@ -23,7 +23,10 @@ public final class TargetClientEvents {
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        Minecraft.getInstance().setScreen(new TargetStrikeScreen(stand.getId(), stand.blockPosition()));
+        Minecraft minecraft = Minecraft.getInstance();
+        int targetEntityId = stand.getId();
+        net.minecraft.core.BlockPos targetPos = stand.blockPosition();
+        minecraft.execute(() -> minecraft.setScreen(new TargetStrikeScreen(targetEntityId, targetPos)));
     }
 
     private TargetClientEvents() {
