@@ -159,7 +159,7 @@ public final class TerrainBlast {
                 || state.is(Blocks.LARGE_FERN) || state.is(Blocks.DEAD_BUSH)
                 || state.is(Blocks.VINE) || state.is(Blocks.SUGAR_CANE)
                 || state.is(Blocks.BAMBOO) || state.is(Blocks.SWEET_BERRY_BUSH)
-                || state.is(Blocks.SAPLING);
+                || state.is(BlockTags.SAPLINGS);
     }
 
     /** Thermal pulse: removes vegetation, chars grass and ignites exposed flammable blocks. */
