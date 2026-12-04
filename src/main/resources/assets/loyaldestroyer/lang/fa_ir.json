@@ -7,6 +7,7 @@
   "item.loyaldestroyer.tsar_bomba": "تزار بومبا (بمب اتمی)",
   "item.loyaldestroyer.gbu_57_mop": "جی‌بی‌یو-۵۷ ام‌او‌پی (سنگرشکن)",
   "item.loyaldestroyer.call_of_members": "فراخوان پشتیبانی هوایی",
+  "tooltip.loyaldestroyer.call_of_members": "راست‌کلیک برای تعیین مختصات هدف، نوع بمب و بمب‌افکن",
   "key.categories.loyaldestroyer": "بمب‌افکن‌های LoyalDestroyer",
   "key.loyaldestroyer.drop_bomb": "رها کردن بمب",
   "key.loyaldestroyer.carpet_bombing": "بمباران فرشی",
