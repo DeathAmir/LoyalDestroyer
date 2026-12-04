@@ -333,7 +333,6 @@ public class AircraftEntity extends Entity {
                 spawnAtLocation(new ItemStack(ModItems.itemFor(getBombKind()), getBombCount()));
             }
             if (level() instanceof ServerLevel server) releaseMissionChunkTickets(server);
-            if (level() instanceof ServerLevel server) releaseMissionChunkTickets(server);
             discard();
             return true;
         }
@@ -466,7 +465,7 @@ public class AircraftEntity extends Entity {
                 ? (float) (-Mth.atan2(missionDelta.y, Math.max(1.0E-3, missionDelta.horizontalDistance()))
                     * 57.29577951308232) : 0.0F;
         if (callMission && !entityData.get(MISSION_DROPPED) && !pendingDrop) {
-            double releaseRadius = getBombKind().hasParachute() ? 12.0 : 160.0;
+            double releaseRadius = getBombKind().hasParachute() ? 12.0 : 20.0;
             if (missionDelta.horizontalDistance() <= releaseRadius && Math.abs(missionDelta.y) <= 120.0) {
                 pendingDrop = true;
             }

@@ -16,6 +16,8 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = LoyalDestroyer.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class ModNetwork {
+    private static final double MAX_MARK_DISTANCE = 180.0;
+    private static final double CINEMATIC_APPROACH_DISTANCE = 128.0;
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
@@ -46,7 +48,7 @@ public final class ModNetwork {
                     BombType bombType = BombType.byOrdinal(payload.bombKind());
                     int dispatched = 0;
                     for (Vec3 target : payload.targets()) {
-                        if (target.distanceTo(player.position()) > 160.0
+                        if (target.distanceTo(player.position()) > MAX_MARK_DISTANCE
                                 || target.y < level.getMinBuildHeight() + 2
                                 || target.y > level.getMaxBuildHeight() - 90
                                 || !level.hasChunkAt(net.minecraft.core.BlockPos.containing(target))) {
@@ -58,8 +60,10 @@ public final class ModNetwork {
                         if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0.0, 0.0, 1.0);
                         double missionAltitude = bombType.hasParachute() ? 420.0 : 65.0;
                         double spawnY = target.y + missionAltitude;
-                        Vec3 spawn = target.subtract(direction.scale(720.0)).add(0.0, spawnY - target.y, 0.0);
+                        Vec3 spawn = target.subtract(direction.scale(CINEMATIC_APPROACH_DISTANCE)).add(0.0, spawnY - target.y, 0.0);
                         bomber.setPos(spawn.x, spawn.y, spawn.z);
+                        bomber.setYRot((float) (net.minecraft.util.Mth.atan2(-direction.x, direction.z) * 57.29577951308232));
+                        bomber.setXRot(0.0F);
                         bomber.setCallTarget(target, bombType);
                         bomber.setCustomName(net.minecraft.network.chat.Component.literal("AIRSTRIKE // " + player.getGameProfile().getName()));
                         bomber.setCustomNameVisible(true);
