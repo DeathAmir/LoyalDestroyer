@@ -5,6 +5,7 @@ import com.deathamir.loyaldestroyer.blast.Sounds;
 import com.deathamir.loyaldestroyer.core.BlastMath;
 import com.deathamir.loyaldestroyer.core.BombType;
 import com.deathamir.loyaldestroyer.registry.ModEntities;
+import com.deathamir.loyaldestroyer.entity.WaterSplashEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -126,19 +127,24 @@ public class BombEntity extends Entity {
 
     private void impact(ServerLevel sl, Vec3 where, Vec3 velocity) {
         BombType kind = getKind();
+        BlockPos impactPos = BlockPos.containing(where);
+        boolean waterImpact = !sl.getFluidState(impactPos).isEmpty()
+                || !sl.getFluidState(impactPos.below()).isEmpty();
+        if (waterImpact) {
+            WaterSplashEntity splash = ModEntities.WATER_SPLASH.get().create(sl);
+            if (splash != null) {
+                splash.setPos(where.x, where.y, where.z);
+                sl.addFreshEntity(splash);
+            }
+            sl.sendParticles(ParticleTypes.SPLASH, where.x, where.y, where.z, 150, 2.8, 1.5, 2.8, 0.42);
+            sl.sendParticles(ParticleTypes.BUBBLE, where.x, where.y, where.z, 90, 1.8, 2.2, 1.8, 0.18);
+        }
         if (kind.nuclear()) {
             detonate(sl, where.add(0.0, 1.0, 0.0));
             return;
         }
-        BlockPos impactPos = BlockPos.containing(where);
-        boolean waterImpact = !sl.getFluidState(impactPos).isEmpty()
-                || !sl.getFluidState(impactPos.below()).isEmpty();
         setPos(where.x, where.y, where.z);
-        if (waterImpact) {
-            sl.sendParticles(ParticleTypes.SPLASH, where.x, where.y, where.z, 110, 2.4, 1.1, 2.4, 0.32);
-            sl.sendParticles(ParticleTypes.BUBBLE, where.x, where.y, where.z, 55, 1.5, 1.8, 1.5, 0.12);
-            sl.sendParticles(ParticleTypes.CLOUD, where.x, where.y + 0.4, where.z, 24, 1.1, 0.7, 1.1, 0.08);
-        } else {
+        if (!waterImpact) {
             sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.DIRT.defaultBlockState()),
                     where.x, where.y + 0.5, where.z, 26, 0.55, 0.45, 0.55, 0.18);
         }
