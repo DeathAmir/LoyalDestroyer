@@ -47,6 +47,7 @@ public final class LoyalDestroyerClient {
         event.registerEntityRenderer(ModEntities.B52H.get(), AircraftRenderer::new);
         event.registerEntityRenderer(ModEntities.BOMB.get(), BombRenderer::new);
         event.registerEntityRenderer(ModEntities.BLAST.get(), BlastRenderer::new);
+        event.registerEntityRenderer(ModEntities.WATER_SPLASH.get(), WaterSplashRenderer::new);
     }
 
     @SubscribeEvent
