@@ -12,6 +12,7 @@
   "key.loyaldestroyer.bay_doors": "باز و بسته کردن محفظه بمب",
   "key.loyaldestroyer.landing_gear": "چرخ‌ها بالا / پایین",
   "key.loyaldestroyer.leave_aircraft": "پیاده شدن (روی زمین)",
+  "key.loyaldestroyer.radar_lock": "فعال‌سازی قفل راداری",
   "message.loyaldestroyer.too_big": "این بمب در محفظه جا نمی‌شود",
   "message.loyaldestroyer.empty": "محفظه بمب خالی است"
 }
