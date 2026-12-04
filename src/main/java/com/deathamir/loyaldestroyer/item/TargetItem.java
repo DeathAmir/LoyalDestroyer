@@ -10,7 +10,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.Level;
 
 public final class TargetItem extends Item {
-    public static final String MARKER_NAME = "LOYALDESTROYER_TARGET_MARKER";
+    public static final String MARKER_NAME = "TARGET // LOYALDESTROYER";
 
     public TargetItem(Properties properties) {
         super(properties);

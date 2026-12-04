@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 @EventBusSubscriber(modid = LoyalDestroyer.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class TargetClientEvents {
     @SubscribeEvent
-    public static void onTargetInteract(PlayerInteractEvent.EntityInteract event) {
+    public static void onTargetInteract(PlayerInteractEvent.EntityInteractSpecific event) {
         if (!(event.getTarget() instanceof ArmorStand stand)
                 || stand.getCustomName() == null
                 || !TargetItem.MARKER_NAME.equals(stand.getCustomName().getString())

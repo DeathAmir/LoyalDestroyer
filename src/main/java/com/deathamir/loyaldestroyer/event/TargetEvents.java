@@ -27,7 +27,8 @@ public final class TargetEvents {
     private static final String EXECUTE_AT = "LoyalDestroyerStrikeAt";
     private static final String BOMB_KIND = "LoyalDestroyerStrikeBomb";
     private static final String AIRCRAFT_KIND = "LoyalDestroyerStrikeAircraft";
-    private static final String OWNER = "LoyalDestroyerStrikeOwner";
+    private static final String OWNER_UUID = "LoyalDestroyerStrikeOwnerUUID";
+    private static final String OWNER_NAME = "LoyalDestroyerStrikeOwnerName";
 
     @SubscribeEvent
     public static void onEntityTick(EntityTickEvent.Post event) {
@@ -38,7 +39,7 @@ public final class TargetEvents {
         long executeAt = data.getLong(EXECUTE_AT);
         if (level.getGameTime() < executeAt) {
             if (level.getGameTime() % 20L == 0L) {
-                ServerPlayer owner = parseOwner(level, data.getString(OWNER));
+                ServerPlayer owner = parseOwner(level, data.getString(OWNER_UUID));
                 if (owner != null) {
                     long remaining = Math.max(0L, (executeAt - level.getGameTime() + 19L) / 20L);
                     owner.displayClientMessage(Component.literal("TARGET // STRIKE IN " + remaining + "s"), true);
@@ -51,8 +52,8 @@ public final class TargetEvents {
         level.getChunkSource().removeRegionTicket(TicketType.PORTAL, new ChunkPos(ticketKey), 3, ticketKey, true);
         BombType bomb = BombType.byOrdinal(data.getInt(BOMB_KIND));
         AircraftType aircraft = AircraftType.byOrdinal(data.getInt(AIRCRAFT_KIND));
-        String ownerName = data.getString(OWNER);
-        ServerPlayer owner = parseOwner(level, ownerName);
+        String ownerName = data.getString(OWNER_NAME);
+        ServerPlayer owner = parseOwner(level, data.getString(OWNER_UUID));
         Vec3 target = stand.position();
         ModNetwork.dispatchTargetStrike(level, target, bomb, aircraft, ownerName, owner);
         data.remove(EXECUTE_AT);
@@ -65,7 +66,8 @@ public final class TargetEvents {
         int delay = Math.max(5, Math.min(120, delaySeconds));
         data.putInt(BOMB_KIND, BombType.byOrdinal(bombKind).ordinal());
         data.putInt(AIRCRAFT_KIND, AircraftType.byOrdinal(aircraftKind).ordinal());
-        data.putString(OWNER, player.getUUID().toString());
+        data.putString(OWNER_UUID, player.getUUID().toString());
+        data.putString(OWNER_NAME, player.getGameProfile().getName());
         data.putLong(EXECUTE_AT, level.getGameTime() + delay * 20L);
         data.putBoolean(SCHEDULED, true);
         BlockPos ticketKey = stand.blockPosition();
