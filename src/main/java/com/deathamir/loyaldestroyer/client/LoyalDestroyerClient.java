@@ -92,10 +92,41 @@ public final class LoyalDestroyerClient {
                         int x = gui.guiWidth() / 2;
                         int y = gui.guiHeight() / 2;
                         gui.drawString(mc.font, "RADAR  •  LOCKED", x - 48, y + 28, 0xFF75F3B1, true);
-                        if (aircraft.getRadarTarget() != net.minecraft.world.phys.Vec3.ZERO) {
-                            net.minecraft.world.phys.Vec3 p = aircraft.getRadarTarget();
+                        net.minecraft.world.phys.Vec3 p = aircraft.getRadarTarget();
+                        if (p.lengthSqr() > 0.001) {
                             gui.drawString(mc.font, String.format("X %.0f  Y %.0f  Z %.0f", p.x, p.y, p.z),
                                     x - 62, y + 40, 0xFFE0F5FF, false);
+                        }
+                        int rx = 82;
+                        int ry = 82;
+                        gui.fill(12, 12, 152, 152, 0xA908171D);
+                        gui.fill(12, 12, 152, 14, 0xFF53D7C2);
+                        gui.drawString(mc.font, "TACTICAL RADAR", 22, 20, 0xFF9CFCE7, false);
+                        int cx = 82;
+                        int cy = 86;
+                        for (int radius : new int[]{54, 38, 22}) {
+                            for (int dy = -radius; dy <= radius; dy++) {
+                                int outer = (int) Math.sqrt(radius * radius - dy * dy);
+                                int inner = (int) Math.sqrt(Math.max(0, (radius - 1) * (radius - 1) - dy * dy));
+                                gui.fill(cx - outer, cy + dy, cx - inner, cy + dy + 1, 0x9953D7C2);
+                                gui.fill(cx + inner, cy + dy, cx + outer + 1, cy + dy + 1, 0x9953D7C2);
+                            }
+                        }
+                        gui.fill(cx, cy - 54, cx + 1, cy + 55, 0x6653D7C2);
+                        gui.fill(cx - 54, cy, cx + 55, cy + 1, 0x6653D7C2);
+                        long sweep = System.currentTimeMillis() / 18L;
+                        double angle = (sweep % 360L) * Math.PI / 180.0;
+                        int sx = cx + (int) (Math.cos(angle) * 50.0);
+                        int sy = cy + (int) (Math.sin(angle) * 50.0);
+                        gui.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFFFFFFF);
+                        gui.fill(sx - 2, sy - 2, sx + 2, sy + 2, 0xFF53D7C2);
+                        if (p.lengthSqr() > 0.001) {
+                            double dx = p.x - aircraft.getX();
+                            double dz = p.z - aircraft.getZ();
+                            double scale = Math.min(1.0, Math.sqrt(dx * dx + dz * dz) / 768.0);
+                            int tx = cx + (int) (dx / Math.max(1.0, Math.sqrt(dx * dx + dz * dz)) * scale * 48.0);
+                            int ty = cy + (int) (dz / Math.max(1.0, Math.sqrt(dx * dx + dz * dz)) * scale * 48.0);
+                            gui.fill(tx - 3, ty - 3, tx + 4, ty + 4, 0xFFFFD166);
                         }
                     }
                 });
