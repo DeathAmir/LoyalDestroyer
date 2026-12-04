@@ -15,6 +15,7 @@ public record AircraftInputPayload(int entityId, byte throttle, byte action) imp
     public static final byte BAY = 3;
     public static final byte GEAR = 4;
     public static final byte DISMOUNT = 5;
+    public static final byte RADAR = 6;
 
     public static final Type<AircraftInputPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(LoyalDestroyer.MOD_ID, "aircraft_input"));
