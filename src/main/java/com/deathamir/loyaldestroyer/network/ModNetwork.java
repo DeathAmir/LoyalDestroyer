@@ -48,7 +48,7 @@ public final class ModNetwork {
                     for (Vec3 target : payload.targets()) {
                         if (target.distanceTo(player.position()) > 160.0
                                 || target.y < level.getMinBuildHeight() + 2
-                                || target.y > level.getMaxBuildHeight() - 8
+                                || target.y > level.getMaxBuildHeight() - 90
                                 || !level.hasChunkAt(net.minecraft.core.BlockPos.containing(target))) {
                             continue;
                         }

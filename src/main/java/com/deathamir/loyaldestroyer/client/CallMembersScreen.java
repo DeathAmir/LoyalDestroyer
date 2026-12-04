@@ -25,7 +25,7 @@ public final class CallMembersScreen extends Screen {
     private int mapHeight;
     private final int[][] terrainColors = new int[160][120];
     private Button dispatchButton;
-    private static final double MAP_RANGE = 256.0;
+    private static final double MAP_RANGE = 224.0;
 
     public CallMembersScreen() {
         super(Component.literal("CALL OF MEMBERS // TACTICAL AIR SUPPORT"));
@@ -130,7 +130,7 @@ public final class CallMembersScreen extends Screen {
         gui.fill(left, top, left + panelWidth, top + panelHeight, 0xF00A1720);
         gui.fill(left, top, left + panelWidth, top + 3, 0xFF42D8C2);
         gui.drawString(font, "CALL OF MEMBERS", left + 18, top + 14, 0xFFE9F7FF, false);
-        gui.drawString(font, "LIVE TERRAIN MAP  /  CLICK TO MARK  /  MAX 8 TARGETS",
+        gui.drawString(font, "WORLD TERRAIN MAP  /  CLICK TO MARK  /  MAX 8 TARGETS",
                 left + 18, top + 32, 0xFF8DAEBC, false);
         gui.fill(mapLeft, mapTop, mapLeft + mapWidth, mapTop + mapHeight, 0xFF102B31);
         for (int gx = 0; gx < 160; gx++) {
@@ -165,7 +165,7 @@ public final class CallMembersScreen extends Screen {
                 gui.drawString(font, Integer.toString(i + 1), tx + 7, tz - 4, 0xFFFFE7B3, true);
             }
         }
-        gui.drawString(font, "RANGE: 256 BLOCKS  |  MARKS: " + targets.size() + "/8",
+        gui.drawString(font, "RANGE: 224 BLOCKS  |  MARKS: " + targets.size() + "/8",
                 mapLeft, mapTop + mapHeight + 8, 0xFF8DAEBC, false);
         super.render(gui, mouseX, mouseY, partialTick);
     }
