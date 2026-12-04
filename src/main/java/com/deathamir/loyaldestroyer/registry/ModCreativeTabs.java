@@ -24,6 +24,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.TSAR_BOMBA.get());
                         output.accept(ModItems.GBU_57_MOP.get());
                         output.accept(ModItems.CALL_OF_MEMBERS.get());
+                        output.accept(ModItems.TARGET.get());
                     })
                     .build());
 

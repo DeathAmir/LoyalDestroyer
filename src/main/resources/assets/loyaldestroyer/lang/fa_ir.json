@@ -16,5 +16,9 @@
   "key.loyaldestroyer.leave_aircraft": "پیاده شدن (روی زمین)",
   "key.loyaldestroyer.radar_lock": "فعال‌سازی رادار تاکتیکی و دوربین زمینی",
   "message.loyaldestroyer.too_big": "این بمب در محفظه جا نمی‌شود",
-  "message.loyaldestroyer.empty": "محفظه بمب خالی است"
+  "message.loyaldestroyer.empty": "محفظه بمب خالی است",
+  "item.loyaldestroyer.target": "نشانگر هدف",
+  "entity.loyaldestroyer.target": "نشانگر هدف",
+  "message.loyaldestroyer.target_placed": "نشانگر هدف در مختصات X %s Y %s Z %s قرار گرفت",
+  "tooltip.loyaldestroyer.target": "مثل Armor Stand قرار بده؛ با Shift + راست‌کلیک منوی برنامه‌ریزی حمله باز می‌شود."
 }

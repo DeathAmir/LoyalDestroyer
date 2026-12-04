@@ -33,5 +33,8 @@
   "message.loyaldestroyer.full": "Bomb bay full (capacity %s)",
   "message.loyaldestroyer.loaded": "Loaded %s / %s x %s",
   "message.loyaldestroyer.empty": "Bomb bay is empty",
-  "message.loyaldestroyer.no_bailout": "You cannot leave the aircraft in flight"
+  "message.loyaldestroyer.no_bailout": "You cannot leave the aircraft in flight",
+  "item.loyaldestroyer.target": "Target Beacon",
+  "entity.loyaldestroyer.target": "Target Beacon",
+  "message.loyaldestroyer.target_placed": "Target placed at X %s Y %s Z %s"
 }

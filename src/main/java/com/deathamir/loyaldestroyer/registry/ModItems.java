@@ -6,6 +6,7 @@ import com.deathamir.loyaldestroyer.core.BombType;
 import com.deathamir.loyaldestroyer.item.AircraftItem;
 import com.deathamir.loyaldestroyer.item.BombItem;
 import com.deathamir.loyaldestroyer.item.CallOfMembersItem;
+import com.deathamir.loyaldestroyer.item.TargetItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -23,6 +24,8 @@ public final class ModItems {
     public static final DeferredItem<Item> GBU_57_MOP = bomb(BombType.GBU_57_MOP);
     public static final DeferredItem<Item> CALL_OF_MEMBERS = ITEMS.register("call_of_members",
             () -> new CallOfMembersItem(new Item.Properties()));
+    public static final DeferredItem<Item> TARGET = ITEMS.register("target",
+            () -> new TargetItem(new Item.Properties().stacksTo(16)));
 
     private static DeferredItem<Item> bomb(BombType type) {
         return ITEMS.register(type.id(), () -> new BombItem(type, new Item.Properties().stacksTo(16)));

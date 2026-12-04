@@ -28,6 +28,22 @@ public final class ModNetwork {
                         aircraft.handleInput(payload.throttle(), payload.action());
                     }
                 }));
+        registrar.playToServer(TargetStrikePayload.TYPE, TargetStrikePayload.CODEC, (payload, context) ->
+                context.enqueueWork(() -> {
+                    var player = context.player();
+                    if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+                    Entity entity = level.getEntity(payload.targetEntityId());
+                    if (!(entity instanceof ArmorStand stand)
+                            || !stand.getPersistentData().getBoolean(TargetEvents.MARKER_DATA)
+                            || stand.distanceToSqr(player) > 64.0) {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.literal("TARGET: marker not found or too far away."), true);
+                        return;
+                    }
+                    if (!TargetEvents.schedule(stand, level, (ServerPlayer) player, payload.bombKind(),
+                            payload.aircraftKind(), payload.delaySeconds())) {
+                        player.displayClientMessage(net.minecraft.network.chat.Component.literal("TARGET: a strike is already scheduled."), true);
+                    }
+                }));
         registrar.playToServer(CallMembersPayload.TYPE, CallMembersPayload.CODEC, (payload, context) ->
                 context.enqueueWork(() -> {
                     var player = context.player();
@@ -88,6 +104,37 @@ public final class ModNetwork {
                                 "No valid marked targets are loaded in this dimension."), true);
                     }
                 }));
+    }
+
+    public static void dispatchTargetStrike(net.minecraft.server.level.ServerLevel level, Vec3 target,
+                                             BombType bombType, AircraftType aircraftType,
+                                             String ownerName, net.minecraft.world.entity.player.Player owner) {
+        Vec3 direction = owner == null
+                ? new Vec3(0.0, 0.0, 1.0)
+                : new Vec3(target.x - owner.getX(), 0.0, target.z - owner.getZ()).normalize();
+        if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0.0, 0.0, 1.0);
+        AircraftEntity bomber = ModEntities.aircraft(aircraftType).get().create(level);
+        if (bomber == null) return;
+        double altitude = bombType.hasParachute() ? 420.0 : 65.0;
+        Vec3 spawn = target.subtract(direction.scale(CINEMATIC_APPROACH_DISTANCE)).add(0.0, altitude, 0.0);
+        bomber.setPos(spawn.x, spawn.y, spawn.z);
+        bomber.setYRot((float) (net.minecraft.util.Mth.atan2(-direction.x, direction.z) * 57.29577951308232));
+        bomber.setXRot(0.0F);
+        bomber.setCallTarget(target, bombType);
+        bomber.setCustomName(net.minecraft.network.chat.Component.literal("AIRSTRIKE // " + ownerName));
+        bomber.setCustomNameVisible(true);
+        bomber.setGlowingTag(true);
+        if (!level.addFreshEntity(bomber)) {
+            bomber.releaseMissionChunkTickets(level);
+            if (owner != null) owner.displayClientMessage(net.minecraft.network.chat.Component.literal("TARGET: bomber spawn failed; check loaded chunks."), true);
+            return;
+        }
+        if (owner != null) {
+            owner.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                    "TARGET // AIRSTRIKE INBOUND // X " + net.minecraft.util.Mth.floor(target.x)
+                            + " Y " + net.minecraft.util.Mth.floor(target.y)
+                            + " Z " + net.minecraft.util.Mth.floor(target.z)), false);
+        }
     }
 
     private ModNetwork() {
