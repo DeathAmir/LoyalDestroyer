@@ -1,0 +1,327 @@
+{
+ "id": "b52h",
+ "name": "Boeing B-52H Stratofortress",
+ "length": 48.5,
+ "wingspan": 56.4,
+ "height": 12.4,
+ "pivot_y": 4.0,
+ "hitbox": [
+  9.0,
+  5.2
+ ],
+ "camera_distance": 55.0,
+ "seats": [
+  [
+   0.55,
+   4.78,
+   19.1
+  ],
+  [
+   -0.55,
+   4.78,
+   19.1
+  ]
+ ],
+ "bay": {
+  "z0": -5.0,
+  "z1": 4.2,
+  "width": 2.4,
+  "bottom_y": 2.3,
+  "depth": 2.8,
+  "gap": 0.2,
+  "max_layers": 3
+ },
+ "flight": {
+  "max_speed": 2.7,
+  "takeoff_speed": 1.0,
+  "stall_speed": 0.75,
+  "accel": 0.014
+ },
+ "hide_in_first_person": [
+  "fuselage"
+ ],
+ "parts": {
+  "door_l": {
+   "type": "door",
+   "pivot": [
+    1.2,
+    2.7262260797143005,
+    0.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "angle": -80.0
+  },
+  "door_r": {
+   "type": "door",
+   "pivot": [
+    -1.2,
+    2.7262260797143005,
+    0.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "angle": 80.0
+  },
+  "gear_front_l": {
+   "type": "gear",
+   "pivot": [
+    0.75,
+    2.5,
+    9.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "angle": 90.0
+  },
+  "wheel_front_l_0": {
+   "type": "wheel",
+   "parent": "gear_front_l",
+   "pivot": [
+    0.47,
+    0.62,
+    9.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "wheel_front_l_1": {
+   "type": "wheel",
+   "parent": "gear_front_l",
+   "pivot": [
+    1.03,
+    0.62,
+    9.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "gear_rear_l": {
+   "type": "gear",
+   "pivot": [
+    0.75,
+    2.5,
+    -7.5
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "angle": 90.0
+  },
+  "wheel_rear_l_0": {
+   "type": "wheel",
+   "parent": "gear_rear_l",
+   "pivot": [
+    0.47,
+    0.62,
+    -7.5
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "wheel_rear_l_1": {
+   "type": "wheel",
+   "parent": "gear_rear_l",
+   "pivot": [
+    1.03,
+    0.62,
+    -7.5
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "gear_out_l": {
+   "type": "gear",
+   "pivot": [
+    24.0,
+    3.226997108306914,
+    -11.949999999999998
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "angle": 90.0
+  },
+  "wheel_out_l_0": {
+   "type": "wheel",
+   "parent": "gear_out_l",
+   "pivot": [
+    24.0,
+    0.42,
+    -11.949999999999998
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "gear_front_r": {
+   "type": "gear",
+   "pivot": [
+    -0.75,
+    2.5,
+    9.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "angle": 90.0
+  },
+  "wheel_front_r_0": {
+   "type": "wheel",
+   "parent": "gear_front_r",
+   "pivot": [
+    -1.03,
+    0.62,
+    9.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "wheel_front_r_1": {
+   "type": "wheel",
+   "parent": "gear_front_r",
+   "pivot": [
+    -0.47,
+    0.62,
+    9.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "gear_rear_r": {
+   "type": "gear",
+   "pivot": [
+    -0.75,
+    2.5,
+    -7.5
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "angle": 90.0
+  },
+  "wheel_rear_r_0": {
+   "type": "wheel",
+   "parent": "gear_rear_r",
+   "pivot": [
+    -1.03,
+    0.62,
+    -7.5
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "wheel_rear_r_1": {
+   "type": "wheel",
+   "parent": "gear_rear_r",
+   "pivot": [
+    -0.47,
+    0.62,
+    -7.5
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "gear_out_r": {
+   "type": "gear",
+   "pivot": [
+    -24.0,
+    3.226997108306914,
+    -11.949999999999998
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "angle": 90.0
+  },
+  "wheel_out_r_0": {
+   "type": "wheel",
+   "parent": "gear_out_r",
+   "pivot": [
+    -24.0,
+    0.42,
+    -11.949999999999998
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "cockpit_interior": {
+   "type": "static",
+   "fpv_only": true
+  },
+  "nose_glass": {
+   "type": "static",
+   "glass": false
+  },
+  "canopy_glass": {
+   "type": "static",
+   "glass": true
+  },
+  "fuselage": {
+   "type": "static"
+  },
+  "wings": {
+   "type": "static"
+  },
+  "tail": {
+   "type": "static"
+  },
+  "nacelles": {
+   "type": "static"
+  },
+  "turrets": {
+   "type": "static"
+  },
+  "bay_interior": {
+   "type": "static"
+  }
+ }
+}

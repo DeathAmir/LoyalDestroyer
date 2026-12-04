@@ -1,0 +1,17 @@
+{
+  "itemGroup.loyaldestroyer": "LoyalDestroyer: بمب‌افکن‌های اتمی",
+  "item.loyaldestroyer.b29": "بی-۲۹ سوپرفورترس «انولا گی»",
+  "item.loyaldestroyer.b52h": "بی-۵۲ اچ استراتوفورترس",
+  "item.loyaldestroyer.little_boy": "لیتل بوی (بمب اتمی)",
+  "item.loyaldestroyer.fat_man": "فت من (بمب اتمی)",
+  "item.loyaldestroyer.tsar_bomba": "تزار بومبا (بمب اتمی)",
+  "item.loyaldestroyer.gbu_57_mop": "جی‌بی‌یو-۵۷ ام‌او‌پی (سنگرشکن)",
+  "key.categories.loyaldestroyer": "بمب‌افکن‌های LoyalDestroyer",
+  "key.loyaldestroyer.drop_bomb": "رها کردن بمب",
+  "key.loyaldestroyer.carpet_bombing": "بمباران فرشی",
+  "key.loyaldestroyer.bay_doors": "باز و بسته کردن محفظه بمب",
+  "key.loyaldestroyer.landing_gear": "چرخ‌ها بالا / پایین",
+  "key.loyaldestroyer.leave_aircraft": "پیاده شدن (روی زمین)",
+  "message.loyaldestroyer.too_big": "این بمب در محفظه جا نمی‌شود",
+  "message.loyaldestroyer.empty": "محفظه بمب خالی است"
+}

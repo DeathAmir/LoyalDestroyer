@@ -1,0 +1,461 @@
+package com.deathamir.loyaldestroyer.entity;
+
+import com.deathamir.loyaldestroyer.blast.Sounds;
+import com.deathamir.loyaldestroyer.core.AircraftSpec;
+import com.deathamir.loyaldestroyer.core.AircraftType;
+import com.deathamir.loyaldestroyer.core.BayLayout;
+import com.deathamir.loyaldestroyer.core.BombType;
+import com.deathamir.loyaldestroyer.item.BombItem;
+import com.deathamir.loyaldestroyer.network.AircraftInputPayload;
+import com.deathamir.loyaldestroyer.registry.ModEntities;
+import com.deathamir.loyaldestroyer.registry.ModItems;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import java.util.List;
+
+/**
+ * A rideable bomber. The server is authoritative: the pilot's look direction steers, W/S set the throttle and
+ * G / H / B / R drop bombs, toggle carpet bombing, the bomb-bay doors and the landing gear.
+ */
+public class AircraftEntity extends Entity {
+    private static final EntityDataAccessor<Float> THROTTLE =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SPEED =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> ROLL =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> BAY_OPEN =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> GEAR_DOWN =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CARPET =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> BOMB_KIND =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BOMB_COUNT =
+            SynchedEntityData.defineId(AircraftEntity.class, EntityDataSerializers.INT);
+
+    private final AircraftType type;
+
+    // client-side animation state (0..1 fractions / degrees)
+    public float roll;
+    public float rollO;
+    public float gearAnim;
+    public float gearAnimO;
+    public float doorAnim;
+    public float doorAnimO;
+    public float propAngle;
+    public float propAngleO;
+    public float wheelAngle;
+    public float wheelAngleO;
+
+    // server-side state
+    private byte throttleInput;
+    private int inputAge;
+    private boolean pendingDrop;
+    private int carpetTimer;
+    private int closeTimer;
+    private float serverDoor;
+    private Vec3 lastMove = Vec3.ZERO;
+
+    public AircraftEntity(EntityType<?> entityType, Level level, AircraftType type) {
+        super(entityType, level);
+        this.type = type;
+        this.blocksBuilding = true;
+    }
+
+    public AircraftType aircraftType() {
+        return type;
+    }
+
+    public AircraftSpec spec() {
+        return type.spec();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(THROTTLE, 0.0F);
+        builder.define(SPEED, 0.0F);
+        builder.define(ROLL, 0.0F);
+        builder.define(BAY_OPEN, false);
+        builder.define(GEAR_DOWN, true);
+        builder.define(CARPET, false);
+        builder.define(BOMB_KIND, 0);
+        builder.define(BOMB_COUNT, 0);
+    }
+
+    public float getThrottle() { return entityData.get(THROTTLE); }
+    public float getSpeed() { return entityData.get(SPEED); }
+    public boolean isBayOpen() { return entityData.get(BAY_OPEN); }
+    public boolean isGearDown() { return entityData.get(GEAR_DOWN); }
+    public boolean isCarpet() { return entityData.get(CARPET); }
+    public BombType getBombKind() { return BombType.byOrdinal(entityData.get(BOMB_KIND)); }
+    public int getBombCount() { return entityData.get(BOMB_COUNT); }
+
+    /** The first passenger flies the aircraft. */
+    public Player getControllingPilot() {
+        return getFirstPassenger() instanceof Player p ? p : null;
+    }
+
+    // ------------------------------------------------------------------ interaction
+    @Override
+    public boolean isPickable() {
+        return !isRemoved();
+    }
+
+    @Override
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (held.getItem() instanceof BombItem bomb) {
+            if (!level().isClientSide) {
+                load(player, held, bomb.type());
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (player.isSecondaryUseActive() && held.isEmpty()) {
+            if (!level().isClientSide) {
+                unload(player);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (!level().isClientSide && getPassengers().size() < 2) {
+            player.startRiding(this);
+            player.displayClientMessage(Component.translatable("message.loyaldestroyer.boarded"), true);
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    private void load(Player player, ItemStack held, BombType kind) {
+        int capacity = BayLayout.capacity(type, kind);
+        if (capacity <= 0) {
+            player.displayClientMessage(Component.translatable("message.loyaldestroyer.too_big"), true);
+            return;
+        }
+        if (getBombCount() > 0 && getBombKind() != kind) {
+            player.displayClientMessage(Component.translatable("message.loyaldestroyer.mixed"), true);
+            return;
+        }
+        int space = capacity - (getBombKind() == kind ? getBombCount() : 0);
+        int amount = Math.min(space, held.getCount());
+        if (amount <= 0) {
+            player.displayClientMessage(Component.translatable("message.loyaldestroyer.full", capacity), true);
+            return;
+        }
+        entityData.set(BOMB_KIND, kind.ordinal());
+        entityData.set(BOMB_COUNT, getBombCount() + amount);
+        if (!player.getAbilities().instabuild) {
+            held.shrink(amount);
+        }
+        Sounds.play(level(), getX(), getY() + 2, getZ(), "block.piston.contract", 1.0F, 0.7F);
+        player.displayClientMessage(Component.translatable("message.loyaldestroyer.loaded",
+                getBombCount(), capacity, Component.translatable(kind.translationKey())), true);
+    }
+
+    private void unload(Player player) {
+        int n = getBombCount();
+        if (n <= 0) {
+            return;
+        }
+        Item item = ModItems.itemFor(getBombKind());
+        int remaining = n;
+        while (remaining > 0) {
+            int stack = Math.min(remaining, 16);
+            player.getInventory().placeItemBackInInventory(new ItemStack(item, stack));
+            remaining -= stack;
+        }
+        entityData.set(BOMB_COUNT, 0);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (isRemoved() || level().isClientSide) {
+            return false;
+        }
+        if (source.getEntity() instanceof Player player && !hasPassenger(player)) {
+            if (!player.getAbilities().instabuild) {
+                spawnAtLocation(new ItemStack(type == AircraftType.B29 ? ModItems.B29.get() : ModItems.B52H.get()));
+            }
+            if (getBombCount() > 0) {
+                spawnAtLocation(new ItemStack(ModItems.itemFor(getBombKind()), getBombCount()));
+            }
+            discard();
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return getPassengers().size() < 2;
+    }
+
+    // ------------------------------------------------------------------ pilot input (server)
+    public void handleInput(byte throttle, byte action) {
+        this.throttleInput = (byte) Mth.clamp(throttle, -1, 1);
+        this.inputAge = 0;
+        switch (action) {
+            case AircraftInputPayload.DROP -> requestDrop();
+            case AircraftInputPayload.CARPET -> {
+                boolean on = !isCarpet();
+                entityData.set(CARPET, on && getBombCount() > 0);
+                if (on) {
+                    entityData.set(BAY_OPEN, true);
+                    carpetTimer = 10;
+                }
+            }
+            case AircraftInputPayload.BAY -> entityData.set(BAY_OPEN, !isBayOpen());
+            case AircraftInputPayload.GEAR -> {
+                if (!onGround()) {
+                    entityData.set(GEAR_DOWN, !isGearDown());
+                }
+            }
+            case AircraftInputPayload.DISMOUNT -> {
+                Player p = getControllingPilot();
+                if (p != null && onGround()) {
+                    p.stopRiding();
+                } else if (p != null) {
+                    p.displayClientMessage(Component.translatable("message.loyaldestroyer.no_bailout"), true);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    private void requestDrop() {
+        if (getBombCount() <= 0) {
+            Player p = getControllingPilot();
+            if (p != null) {
+                p.displayClientMessage(Component.translatable("message.loyaldestroyer.empty"), true);
+            }
+            return;
+        }
+        if (!isBayOpen()) {
+            entityData.set(BAY_OPEN, true);
+        }
+        pendingDrop = true;
+    }
+
+    // ------------------------------------------------------------------ tick
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) {
+            clientTick();
+        } else {
+            serverTick();
+        }
+    }
+
+    private void clientTick() {
+        rollO = roll;
+        roll += (entityData.get(ROLL) - roll) * 0.5F;
+        gearAnimO = gearAnim;
+        gearAnim = Mth.clamp(gearAnim + (isGearDown() ? -1.0F : 1.0F) / 30.0F, 0.0F, 1.0F);
+        doorAnimO = doorAnim;
+        doorAnim = Mth.clamp(doorAnim + (isBayOpen() ? 1.0F : -1.0F) / 12.0F, 0.0F, 1.0F);
+        propAngleO = propAngle;
+        float spin = getThrottle() > 0.02F ? 40.0F + 120.0F * getThrottle() : (getPassengers().isEmpty() ? 0.0F : 14.0F);
+        propAngle = (propAngle + spin) % 360.0F;
+        wheelAngleO = wheelAngle;
+        wheelAngle = (wheelAngle + (onGround() ? getSpeed() * 82.0F : getSpeed() * 20.0F)) % 360.0F;
+    }
+
+    private void serverTick() {
+        AircraftSpec.Flight f = spec().flight;
+        Player pilot = getControllingPilot();
+        if (++inputAge > 10) {
+            throttleInput = 0;
+        }
+        float throttle = getThrottle();
+        if (pilot != null) {
+            throttle = Mth.clamp(throttle + throttleInput * 0.015F, 0.0F, 1.0F);
+        } else {
+            throttle = Math.max(0.0F, throttle - 0.02F);
+        }
+        entityData.set(THROTTLE, throttle);
+
+        double speed = getSpeed();
+        double target = f.maxSpeed() * throttle;
+        speed += Mth.clamp(target - speed, -f.accel() * 1.4, f.accel());
+        if (speed < 0.003) {
+            speed = 0.0;
+        }
+
+        boolean grounded = onGround();
+        float targetYaw = pilot != null ? pilot.getYRot() : getYRot();
+        float targetPitch = pilot != null ? Mth.clamp(pilot.getXRot(), -35.0F, 35.0F) : 0.0F;
+        float speedFrac = (float) Mth.clamp(speed / f.takeoffSpeed(), 0.0, 1.6);
+        float yawRate = grounded ? 1.4F * Math.min(1.0F, speedFrac) : 1.6F + 1.2F * speedFrac;
+        float dyaw = Mth.clamp(Mth.wrapDegrees(targetYaw - getYRot()), -yawRate, yawRate);
+        setYRot(getYRot() + dyaw);
+
+        boolean canRotate = speed >= f.takeoffSpeed();
+        float wantPitch = targetPitch;
+        if (grounded && !(canRotate && targetPitch < -6.0F)) {
+            wantPitch = 0.0F;
+        }
+        if (!grounded && speed < f.stallSpeed()) {
+            wantPitch = Math.max(wantPitch, (float) (28.0 * (1.0 - speed / f.stallSpeed())));
+        }
+        float dpitch = Mth.clamp(wantPitch - getXRot(), -1.4F, 1.4F);
+        setXRot(getXRot() + dpitch);
+
+        float rollTarget = grounded ? 0.0F : Mth.clamp(dyaw * 10.0F, -35.0F, 35.0F);
+        float curRoll = entityData.get(ROLL);
+        entityData.set(ROLL, curRoll + (rollTarget - curRoll) * 0.12F);
+
+        Vec3 dir = Vec3.directionFromRotation(getXRot(), getYRot());
+        double vy = dir.y * speed;
+        if (grounded && !(canRotate && getXRot() < -3.0F)) {
+            vy = -0.08;
+        } else if (speed < f.stallSpeed()) {
+            vy -= (f.stallSpeed() - speed) / f.stallSpeed() * 0.5;
+        } else if (throttle < 0.05F) {
+            vy -= 0.02;
+        }
+        Vec3 move = new Vec3(dir.x * speed, vy, dir.z * speed);
+        move(MoverType.SELF, move);
+
+        if (horizontalCollision) {
+            if (grounded || speed < 0.5) {
+                speed *= 0.4;
+            } else {
+                crash();
+                return;
+            }
+        }
+        if (verticalCollision && move.y < -0.55) {
+            crash();
+            return;
+        }
+        entityData.set(SPEED, (float) speed);
+        lastMove = new Vec3(dir.x * speed, Math.max(vy, -1.0), dir.z * speed);
+        if (onGround() && !isGearDown()) {
+            entityData.set(GEAR_DOWN, true);
+        }
+        bayTick();
+        positionPassengersNow();
+    }
+
+    private void positionPassengersNow() {
+        for (Entity p : getPassengers()) {
+            positionRider(p, Entity::setPos);
+        }
+    }
+
+    private void crash() {
+        level().explode(this, getX(), getY() + 2.0, getZ(), 5.0F, Level.ExplosionInteraction.NONE);
+        for (Entity p : getPassengers()) {
+            p.stopRiding();
+            p.hurt(damageSources().explosion(this, null), 14.0F);
+        }
+        discard();
+    }
+
+    // ------------------------------------------------------------------ bomb bay
+    private void bayTick() {
+        serverDoor = Mth.clamp(serverDoor + (isBayOpen() ? 1.0F : -1.0F) / 12.0F, 0.0F, 1.0F);
+        boolean doorsOpen = serverDoor >= 0.85F;
+        if (pendingDrop && doorsOpen) {
+            releaseOne();
+            pendingDrop = false;
+        }
+        if (isCarpet() && doorsOpen) {
+            if (getBombCount() <= 0) {
+                entityData.set(CARPET, false);
+            } else if (--carpetTimer <= 0) {
+                releaseOne();
+                carpetTimer = Math.max(4, (int) (getBombKind().length() * 2.0));
+            }
+        }
+        if (isBayOpen() && getBombCount() <= 0 && !isCarpet() && !pendingDrop) {
+            if (++closeTimer > 50) {
+                entityData.set(BAY_OPEN, false);
+                closeTimer = 0;
+            }
+        } else {
+            closeTimer = 0;
+        }
+    }
+
+    private void releaseOne() {
+        int count = getBombCount();
+        if (count <= 0 || !(level() instanceof net.minecraft.server.level.ServerLevel sl)) {
+            return;
+        }
+        BombType kind = getBombKind();
+        List<BayLayout.Slot> slots = BayLayout.slots(spec().bay, kind);
+        if (slots.isEmpty()) {
+            return;
+        }
+        BayLayout.Slot slot = slots.get(Math.min(count, slots.size()) - 1);
+        Vec3 world = toWorld(new Vector3f((float) slot.x(), (float) slot.y(), (float) slot.z()));
+        BombEntity bomb = ModEntities.BOMB.get().create(sl);
+        if (bomb == null) {
+            return;
+        }
+        bomb.setKind(kind);
+        bomb.setPos(world.x, world.y, world.z);
+        bomb.setYRot(getYRot());
+        bomb.setXRot(getXRot());
+        bomb.setDeltaMovement(lastMove.add(0.0, -0.05, 0.0));
+        sl.addFreshEntity(bomb);
+        entityData.set(BOMB_COUNT, count - 1);
+        Sounds.play(level(), world.x, world.y, world.z, "block.piston.extend", 1.5F, 0.6F);
+    }
+
+    /** Model-space point (metres, origin at ground contact) to world position. */
+    public Vec3 toWorld(Vector3f model) {
+        double pivot = spec().pivotY;
+        Quaternionf q = new Quaternionf().rotationYXZ((float) Math.toRadians(-getYRot()),
+                (float) Math.toRadians(getXRot()), (float) Math.toRadians(entityData.get(ROLL)));
+        Vector3f v = new Vector3f(model.x, model.y - (float) pivot, model.z);
+        v.rotate(q);
+        return new Vec3(getX() + v.x, getY() + v.y + pivot, getZ() + v.z);
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction callback) {
+        if (!hasPassenger(passenger)) {
+            return;
+        }
+        int index = Math.min(getPassengers().indexOf(passenger), spec().seats.length - 1);
+        double[] s = spec().seats[Math.max(index, 0)];
+        Vec3 eye = toWorld(new Vector3f((float) s[0], (float) s[1], (float) s[2]));
+        callback.accept(passenger, eye.x, eye.y - passenger.getEyeHeight(), eye.z);
+    }
+
+    // ------------------------------------------------------------------ persistence
+    @Override
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        entityData.set(BOMB_KIND, tag.getInt("BombKind"));
+        entityData.set(BOMB_COUNT, tag.getInt("BombCount"));
+        entityData.set(THROTTLE, tag.getFloat("Throttle"));
+    }
+
+    @Override
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.putInt("BombKind", entityData.get(BOMB_KIND));
+        tag.putInt("BombCount", getBombCount());
+        tag.putFloat("Throttle", getThrottle());
+    }
+}

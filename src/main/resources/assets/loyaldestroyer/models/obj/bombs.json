@@ -1,0 +1,18 @@
+{
+ "little_boy": {
+  "length": 3.0,
+  "diameter": 0.71
+ },
+ "fat_man": {
+  "length": 3.25,
+  "diameter": 1.52
+ },
+ "tsar_bomba": {
+  "length": 8.0,
+  "diameter": 2.1
+ },
+ "gbu_57_mop": {
+  "length": 6.2,
+  "diameter": 0.8
+ }
+}
