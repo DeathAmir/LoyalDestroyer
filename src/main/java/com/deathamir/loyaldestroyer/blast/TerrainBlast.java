@@ -152,7 +152,17 @@ public final class TerrainBlast {
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
     }
 
-    /** Thermal pulse: burns leaves and grass, ignites flammable blocks far beyond the crater. */
+    private static boolean isVegetation(BlockState state) {
+        return state.is(BlockTags.LEAVES) || state.is(BlockTags.FLOWERS)
+                || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.SHORT_GRASS)
+                || state.is(Blocks.TALL_GRASS) || state.is(Blocks.FERN)
+                || state.is(Blocks.LARGE_FERN) || state.is(Blocks.DEAD_BUSH)
+                || state.is(Blocks.VINE) || state.is(Blocks.SUGAR_CANE)
+                || state.is(Blocks.BAMBOO) || state.is(Blocks.SWEET_BERRY_BUSH)
+                || state.is(Blocks.SAPLING);
+    }
+
+    /** Thermal pulse: removes vegetation, chars grass and ignites exposed flammable blocks. */
     public void scorch(int samples, double thermalRadius) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int n = 0; n < samples; n++) {
@@ -174,10 +184,11 @@ public final class TerrainBlast {
             if (!up.isAir() && up.getFluidState().isEmpty() && up.canBeReplaced()) {
                 level.setBlock(above, Blocks.AIR.defaultBlockState(), FLAGS);
             }
-            if (st.is(BlockTags.LEAVES)) {
+            if (isVegetation(st)) {
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
-            } else if (st.is(Blocks.GRASS_BLOCK)) {
-                level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), FLAGS);
+                if (st.is(Blocks.GRASS_BLOCK)) {
+                    level.setBlock(pos, Blocks.COARSE_DIRT.defaultBlockState(), FLAGS);
+                }
             } else if (LoyalConfig.FIRE.get() && random.nextInt(6) == 0
                     && st.isFlammable(level, pos, Direction.UP) && level.getBlockState(above).isAir()) {
                 level.setBlock(above, Blocks.FIRE.defaultBlockState(), 3);
