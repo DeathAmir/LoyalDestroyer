@@ -5,6 +5,7 @@ import com.deathamir.loyaldestroyer.core.AircraftType;
 import com.deathamir.loyaldestroyer.entity.AircraftEntity;
 import com.deathamir.loyaldestroyer.entity.BlastEntity;
 import com.deathamir.loyaldestroyer.entity.BombEntity;
+import com.deathamir.loyaldestroyer.entity.WaterSplashEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -29,6 +30,12 @@ public final class ModEntities {
             ENTITY_TYPES.register("bomb", () -> EntityType.Builder
                     .<BombEntity>of(BombEntity::new, MobCategory.MISC)
                     .sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1).fireImmune().build("bomb"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WaterSplashEntity>> WATER_SPLASH =
+            ENTITY_TYPES.register("water_splash", () -> EntityType.Builder
+                    .<WaterSplashEntity>of(WaterSplashEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F).clientTrackingRange(48).updateInterval(1).noSave()
+                    .build("water_splash"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BlastEntity>> BLAST =
             ENTITY_TYPES.register("blast", () -> EntityType.Builder
